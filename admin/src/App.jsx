@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { BarChart3, CalendarCheck, Scissors, ShieldAlert, UserCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  BarChart3,
+  CalendarCheck,
+  Scissors,
+  ShieldAlert,
+  UserCheck,
+} from "lucide-react";
 import BookingsPage from "./components/BookingsPage.jsx";
 import ServicesPage from "./components/ServicesPage.jsx";
 import BarbersPage from "./components/BarbersPage.jsx";
@@ -21,12 +28,27 @@ export default function App() {
   const [users, setUsers] = useState([]);
   const [live, setLive] = useState(true);
 
-  useEffect(() => {
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
+  const goToMiniApp = useCallback(() => {
+    try {
+      tg?.HapticFeedback?.impactOccurred?.("light");
+    } catch {}
+    window.location.assign("/");
   }, [tg]);
+
+  useEffect(() => {
+    if (!tg) return;
+    tg.ready();
+    tg.expand();
+    const backBtn = tg.BackButton;
+    if (backBtn) {
+      backBtn.show();
+      backBtn.onClick(goToMiniApp);
+      return () => {
+        backBtn.offClick(goToMiniApp);
+        backBtn.hide();
+      };
+    }
+  }, [tg, goToMiniApp]);
 
   const fetchAll = useCallback(async () => {
     if (!isAdmin) return;
@@ -180,6 +202,14 @@ export default function App() {
     <div className="admin-shell">
       <header className="editorial-topbar">
         <div className="brand-block">
+          <button
+            type="button"
+            className="back-miniapp-btn"
+            onClick={goToMiniApp}
+          >
+            <ArrowLeft size={14} />
+            <span>Mini App'ga qaytish</span>
+          </button>
           <span className="brand-stamp">B&amp;CO</span>
           <div>
             <div className="brand-title">BARBER &amp; CO.</div>

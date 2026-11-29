@@ -64,6 +64,30 @@ body {
   display: flex;
   align-items: center;
   gap: 14px;
+  flex-wrap: wrap;
+}
+
+.back-miniapp-btn {
+  border: 1px solid var(--oxblood-stitch);
+  background: var(--oxblood);
+  color: var(--milk);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.back-miniapp-btn:hover {
+  background: var(--foam);
+  border-color: var(--foam);
+  color: var(--ink);
 }
 
 .brand-stamp {
