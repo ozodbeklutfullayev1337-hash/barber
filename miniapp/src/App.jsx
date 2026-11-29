@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Minus, Plus, RotateCcw } from "lucide-react";
+import { ArrowRight, Minus, Plus, RotateCcw, ShoppingBag, Trash2 } from "lucide-react";
 
 const TIME_SLOTS = [
   "10:00",
@@ -18,6 +18,18 @@ const HERO_IMAGE =
   "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=900&q=80";
 
 const formatSum = (n) => `${Number(n || 0).toLocaleString("ru-RU")} so'm`;
+
+function parseDurationMinutes(str) {
+  if (!str) return 0;
+  const text = String(str).toLowerCase();
+  const hourMatch = text.match(/(\d+)\s*soat/);
+  const minMatch = text.match(/(\d+)\s*(daqiqa|daq|min)/);
+  if (hourMatch || minMatch) {
+    return (hourMatch ? Number(hourMatch[1]) * 60 : 0) + (minMatch ? Number(minMatch[1]) : 0);
+  }
+  const numMatch = text.match(/\d+/);
+  return numMatch ? Number(numMatch[0]) : 0;
+}
 
 function getUpcomingDays() {
   const days = [];
@@ -106,6 +118,7 @@ export default function App() {
   }, [tgUser]);
 
   const [services, setServices] = useState([]);
+  const [dbCategories, setDbCategories] = useState([]);
   const [barbers, setBarbers] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [loadingServices, setLoadingServices] = useState(true);
@@ -154,6 +167,15 @@ export default function App() {
       })
       .finally(() => setLoadingServices(false));
 
+    fetch("/api/categories")
+      .then((r) => r.json())
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setDbCategories(data.map((c) => c.name).filter(Boolean));
+        }
+      })
+      .catch(() => {});
+
     fetch("/api/barbers")
       .then((r) => r.json())
       .then((data) => {
@@ -172,24 +194,34 @@ export default function App() {
   };
 
   const categories = useMemo(() => {
-    const cats = Array.from(new Set(services.map((s) => s.category)));
-    return ["Barchasi", ...cats];
-  }, [services]);
+    const merged = [
+      "Barchasi",
+      "Soch",
+      "Soqol",
+      "Kombo",
+      ...dbCategories,
+      ...services.map((s) => s.category).filter(Boolean),
+    ];
+    return Array.from(new Set(merged));
+  }, [services, dbCategories]);
 
   const filteredServices = useMemo(() => {
     if (selectedCategory === "Barchasi") return services;
     return services.filter((s) => s.category === selectedCategory);
   }, [services, selectedCategory]);
 
-  const toggleOrAddService = (service) => {
+  const addToCart = (service) => {
     hapticLight();
     setSelectedServices((prev) => {
       const exists = prev.find((item) => item.id === service.id);
       if (exists) {
-        return prev.filter((item) => item.id !== service.id);
+        return prev.map((item) =>
+          item.id === service.id ? { ...item, qty: item.qty + 1 } : item
+        );
       }
       return [...prev, { ...service, qty: 1 }];
     });
+    showToast(`${service.name} savatchaga qo'shildi`);
   };
 
   const changeQty = (id, delta) => {
@@ -203,7 +235,17 @@ export default function App() {
     );
   };
 
+  const removeFromCart = (id) => {
+    hapticLight();
+    setSelectedServices((prev) => prev.filter((item) => item.id !== id));
+  };
+
   const totalCount = selectedServices.reduce((s, i) => s + i.qty, 0);
+  const totalMinutes =
+    selectedServices.reduce(
+      (m, i) => m + parseDurationMinutes(i.duration) * i.qty,
+      0
+    ) + (selectedServices.length > 0 && includeTowel ? 10 : 0);
   const servicesSum = selectedServices.reduce(
     (s, i) => s + Number(i.newPrice) * i.qty,
     0
@@ -401,6 +443,9 @@ export default function App() {
               onClick={() => {
                 hapticLight();
                 setSelectedCategory(cat);
+                document
+                  .getElementById("xizmatlar-list")
+                  ?.scrollIntoView({ behavior: "smooth", block: "nearest" });
               }}
             >
               {cat}
@@ -408,10 +453,14 @@ export default function App() {
           ))}
         </div>
 
-        <div className="oxblood-stitch-box">
+        <div id="xizmatlar-list" className="oxblood-stitch-box">
           {loadingServices ? (
             <div className="mono" style={{ fontSize: 12, opacity: 0.7 }}>
               Yuklanmoqda...
+            </div>
+          ) : filteredServices.length === 0 ? (
+            <div className="mono" style={{ fontSize: 12, opacity: 0.75, padding: "10px 0" }}>
+              Ushbu kategoriyada xizmatlar hozircha yo'q.
             </div>
           ) : (
             <div className="service-list">
@@ -449,6 +498,7 @@ export default function App() {
                                 type="button"
                                 className="qty-mini"
                                 onClick={() => changeQty(service.id, -1)}
+                                aria-label="Kamaytirish"
                               >
                                 <Minus size={12} />
                               </button>
@@ -466,17 +516,26 @@ export default function App() {
                                 type="button"
                                 className="qty-mini"
                                 onClick={() => changeQty(service.id, 1)}
+                                aria-label="Ko'paytirish"
                               >
                                 <Plus size={12} />
+                              </button>
+                              <button
+                                type="button"
+                                className="qty-mini"
+                                onClick={() => removeFromCart(service.id)}
+                                aria-label="O'chirish"
+                              >
+                                <Trash2 size={11} />
                               </button>
                             </div>
                           ) : (
                             <button
                               type="button"
                               className="select-btn"
-                              onClick={() => toggleOrAddService(service)}
+                              onClick={() => addToCart(service)}
                             >
-                              Tanlang <ArrowRight size={12} />
+                              <Plus size={12} /> Savatchaga
                             </button>
                           )}
                         </div>
@@ -491,6 +550,26 @@ export default function App() {
             </div>
           )}
         </div>
+
+        {totalCount > 0 && (
+          <div className="inline-cart-banner">
+            <div>
+              <div className="mono" style={{ fontSize: 10.5, opacity: 0.72 }}>
+                SAVATCHA · {totalCount} TA XIZMAT · {totalMinutes} DAQIQA
+              </div>
+              <div className="mono" style={{ fontSize: 15, fontWeight: 700, marginTop: 2 }}>
+                {formatSum(totalAmount)}
+              </div>
+            </div>
+            <button
+              type="button"
+              className="cart-dock-cta"
+              onClick={() => scrollTo("bron")}
+            >
+              Bron qilishga o'tish <ArrowRight size={13} />
+            </button>
+          </div>
+        )}
       </section>
 
       {/* SHEET 3: USTALAR (INK) */}
@@ -664,15 +743,47 @@ export default function App() {
                       key={s.id}
                       style={{
                         display: "flex",
+                        alignItems: "center",
                         justifyContent: "space-between",
+                        gap: 8,
                         fontSize: 13.5,
-                        marginBottom: 4,
+                        marginBottom: 8,
                       }}
                     >
-                      <span>
-                        {s.name} {s.qty > 1 ? `×${s.qty}` : ""}
-                      </span>
-                      <span className="mono" style={{ fontWeight: 600 }}>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontWeight: 600 }}>{s.name}</div>
+                        <div className="mono" style={{ fontSize: 10.5, opacity: 0.65 }}>
+                          {s.duration} · {formatSum(s.newPrice)}
+                        </div>
+                      </div>
+                      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                        <button
+                          type="button"
+                          className="mini-qty-milk"
+                          onClick={() => changeQty(s.id, -1)}
+                        >
+                          <Minus size={11} />
+                        </button>
+                        <span className="mono" style={{ fontSize: 12, fontWeight: 700 }}>
+                          {s.qty}
+                        </span>
+                        <button
+                          type="button"
+                          className="mini-qty-milk"
+                          onClick={() => changeQty(s.id, 1)}
+                        >
+                          <Plus size={11} />
+                        </button>
+                        <button
+                          type="button"
+                          className="mini-qty-milk"
+                          onClick={() => removeFromCart(s.id)}
+                          aria-label="O'chirish"
+                        >
+                          <Trash2 size={11} />
+                        </button>
+                      </div>
+                      <span className="mono" style={{ fontWeight: 700, minWidth: 90, textAlign: "right" }}>
                         {formatSum(s.newPrice * s.qty)}
                       </span>
                     </div>
@@ -703,15 +814,21 @@ export default function App() {
                     style={{
                       display: "flex",
                       justifyContent: "space-between",
+                      alignItems: "center",
                       marginTop: 10,
                       paddingTop: 10,
                       borderTop: "1px solid rgba(20,10,11,0.16)",
                       fontWeight: 700,
                     }}
                   >
-                    <span className="mono" style={{ fontSize: 11 }}>
-                      JAMI
-                    </span>
+                    <div>
+                      <span className="mono" style={{ fontSize: 11 }}>
+                        JAMI ({totalCount} ta)
+                      </span>
+                      <div className="mono" style={{ fontSize: 10.5, opacity: 0.7 }}>
+                        Umumiy vaqt: {totalMinutes} daqiqa
+                      </div>
+                    </div>
                     <span className="mono" style={{ fontSize: 16 }}>
                       {formatSum(totalAmount)}
                     </span>
@@ -890,6 +1007,29 @@ export default function App() {
           })
         )}
       </section>
+
+      {/* FLOATING SAVATCHA BAR */}
+      {totalCount > 0 && (
+        <div className="cart-dock">
+          <div className="cart-dock-meta">
+            <span className="cart-dock-sub">
+              <ShoppingBag
+                size={11}
+                style={{ verticalAlign: "-1px", marginRight: 5 }}
+              />
+              {totalCount} ta xizmat · {totalMinutes} daqiqa
+            </span>
+            <span className="cart-dock-total">{formatSum(totalAmount)}</span>
+          </div>
+          <button
+            type="button"
+            className="cart-dock-cta"
+            onClick={() => scrollTo("bron")}
+          >
+            Bron qilishga o'tish <ArrowRight size={13} />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
