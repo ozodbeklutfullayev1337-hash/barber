@@ -1,0 +1,9 @@
+{
+  "name": "barber-co-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix backend install && npm --prefix backend run prisma:generate && npm --prefix miniapp install && npm --prefix miniapp run build && npm --prefix admin install && npm --prefix admin run build",
+    "start": "npm --prefix backend run prisma:push && node backend/server.js"
+  }
+}
