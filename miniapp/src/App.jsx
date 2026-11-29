@@ -312,8 +312,22 @@ export default function App() {
   const totalAmount =
     servicesSum + (selectedServices.length > 0 && includeTowel ? 25000 : 0);
 
-  const scrollTo = (id) => {
+  const scrollTo = (id, nextNav) => {
     hapticLight();
+    if (id === "profil") {
+      setActiveNav("profil");
+      loadBookings();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    if (activeNav === "profil") {
+      setActiveNav(nextNav || (id === "xizmatlar" ? "menyu" : "asosiy"));
+      setTimeout(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+      }, 45);
+      return;
+    }
+    if (nextNav) setActiveNav(nextNav);
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -421,7 +435,7 @@ export default function App() {
         <nav className="nav-pills">
           <button
             className="nav-pill-btn"
-            onClick={() => scrollTo("xizmatlar")}
+            onClick={() => scrollTo("xizmatlar", "menyu")}
           >
             Menyu
           </button>
@@ -434,17 +448,31 @@ export default function App() {
           >
             Savatcha ({totalCount})
           </button>
-          <button className="nav-pill-btn" onClick={() => scrollTo("bron")}>
+          <button
+            className="nav-pill-btn"
+            onClick={() => scrollTo("bron", "menyu")}
+          >
             Bron
           </button>
-          <button className="nav-pill-btn" onClick={() => scrollTo("profil")}>
+          <button
+            className={`nav-pill-btn ${
+              activeNav === "profil" ? "has-items" : ""
+            }`}
+            onClick={() => {
+              setCartOpen(false);
+              setFavoritesOpen(false);
+              scrollTo("profil", "profil");
+            }}
+          >
             Profil
           </button>
         </nav>
       </header>
 
-      {/* SHEET 1: HERO (MILK) */}
-      <section id="asosiy" className="sheet sheet-milk hero-sheet">
+      {activeNav !== "profil" && (
+        <>
+          {/* SHEET 1: HERO (MILK) */}
+          <section id="asosiy" className="sheet sheet-milk hero-sheet">
         <div className="hero-top-row">
           <div>
             <span className="kicker">TOSHKENT · EST. 2016</span>
@@ -1004,38 +1032,55 @@ export default function App() {
           </form>
         )}
       </section>
+        </>
+      )}
 
-      {/* SHEET 5: MENING BRONLARIM / PROFIL (DEEP OXBLOOD) */}
-      <section
-        id="profil"
-        className="sheet sheet-rounded sheet-oxblood-deep"
-        style={{ paddingBottom: 42 }}
-      >
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-end",
-            marginBottom: 16,
-          }}
+      {/* DEDICATED PROFIL VIEW (FAQAT PROFIL BO'LIMIDA) */}
+      {activeNav === "profil" && (
+        <section
+          id="profil"
+          className="sheet sheet-oxblood-deep"
+          style={{ minHeight: "calc(100dvh - 52px)", paddingBottom: 42 }}
         >
-          <div>
-            <span className="kicker">04 · PROFIL</span>
-            <h2 className="section-title" style={{ marginBottom: 0 }}>
-              Mening <span className="serif-italic">bronlarim</span>
-            </h2>
-          </div>
-          <button
-            type="button"
-            className="select-btn"
-            onClick={() => {
-              hapticLight();
-              loadBookings();
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "flex-end",
+              gap: 10,
+              marginBottom: 18,
+              flexWrap: "wrap",
             }}
           >
-            Yangilash
-          </button>
-        </div>
+            <div>
+              <span className="kicker">04 · PROFIL</span>
+              <h2 className="section-title" style={{ marginBottom: 4 }}>
+                Mening <span className="serif-italic">bronlarim</span>
+              </h2>
+              <div className="mono" style={{ fontSize: 10.5, opacity: 0.72 }}>
+                {name || "Mehmon"} · ID {clientTelegramId}
+              </div>
+            </div>
+            <div style={{ display: "flex", gap: 6 }}>
+              <button
+                type="button"
+                className="select-btn"
+                onClick={() => scrollTo("asosiy", "asosiy")}
+              >
+                ← Asosiy
+              </button>
+              <button
+                type="button"
+                className="select-btn"
+                onClick={() => {
+                  hapticLight();
+                  loadBookings();
+                }}
+              >
+                Yangilash
+              </button>
+            </div>
+          </div>
 
         {bookings.length === 0 ? (
           <div className="history-card" style={{ opacity: 0.78, fontSize: 13.5 }}>
@@ -1102,8 +1147,7 @@ export default function App() {
           })
         )}
       </section>
-
-      {/* SLIM FLOATING SAVATCHA STRIP */}
+      )}
       {totalCount > 0 && !cartOpen && !favoritesOpen && (
         <div className="cart-dock">
           <div className="cart-dock-meta">
