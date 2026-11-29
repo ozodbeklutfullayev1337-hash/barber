@@ -55,26 +55,30 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 20px 10px;
+  gap: 8px;
+  padding: 14px 16px 10px;
   background: var(--milk);
   position: sticky;
   top: 0;
   z-index: 30;
   border-bottom: 1px solid rgba(20, 10, 11, 0.08);
+  flex-wrap: wrap;
 }
 
 .wordmark {
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--ink);
+  white-space: nowrap;
 }
 
 .nav-pills {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  flex-wrap: wrap;
 }
 
 .nav-pill-btn {
@@ -83,10 +87,11 @@ body {
   color: var(--ink);
   font-family: var(--font-mono);
   font-size: 10px;
-  padding: 5px 9px;
+  padding: 5px 8px;
   border-radius: 999px;
   cursor: pointer;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .nav-pill-btn.has-items {
@@ -666,10 +671,16 @@ body {
   border-radius: 22px;
   padding: 12px 14px;
   display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 16px 36px rgba(20, 10, 11, 0.45);
+}
+
+.cart-dock-top {
+  display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  box-shadow: 0 16px 36px rgba(20, 10, 11, 0.45);
+  gap: 10px;
 }
 
 .cart-dock-meta {
@@ -687,9 +698,31 @@ body {
 
 .cart-dock-total {
   font-family: var(--font-mono);
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--milk);
+}
+
+.cart-dock-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.cart-dock-secondary {
+  border: 1px solid rgba(244, 239, 228, 0.3);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--milk);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 10px 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 
 .cart-dock-cta {
@@ -699,12 +732,13 @@ body {
   background: var(--foam);
   color: var(--ink);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
-  padding: 11px 14px;
+  padding: 10px 12px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
 }
 
@@ -715,9 +749,77 @@ body {
   color: var(--milk);
   padding: 14px 16px;
   display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Savatcha Modal / Drawer */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 10, 11, 0.65);
+  z-index: 75;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.drawer-sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: 86dvh;
+  background: var(--milk);
+  color: var(--ink);
+  border-radius: 28px 28px 0 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.drawer-head {
+  background: var(--ink);
+  color: var(--milk);
+  padding: 16px 20px;
+  display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+}
+
+.drawer-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(244, 239, 228, 0.28);
+  background: transparent;
+  color: var(--milk);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.drawer-body {
+  padding: 18px 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.drawer-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px dashed rgba(20, 10, 11, 0.18);
+}
+
+.drawer-item:last-child {
+  border-bottom: none;
+}
+
+.drawer-foot {
+  padding: 14px 20px 22px;
+  border-top: 1px solid rgba(20, 10, 11, 0.14);
+  background: #fbf8f1;
 }
 
 .mini-qty-milk {

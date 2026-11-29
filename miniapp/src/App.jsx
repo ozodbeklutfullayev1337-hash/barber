@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Minus, Plus, RotateCcw, ShoppingBag, Trash2 } from "lucide-react";
+import { ArrowRight, Minus, Plus, RotateCcw, ShoppingBag, Trash2, X } from "lucide-react";
 
 const TIME_SLOTS = [
   "10:00",
@@ -125,6 +125,7 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState("Barchasi");
 
   const [selectedServices, setSelectedServices] = useState([]);
+  const [cartOpen, setCartOpen] = useState(false);
   const [selectedBarber, setSelectedBarber] = useState("");
   const [includeTowel, setIncludeTowel] = useState(false);
 
@@ -364,19 +365,22 @@ export default function App() {
             className="nav-pill-btn"
             onClick={() => scrollTo("xizmatlar")}
           >
-            Xizmatlar
-          </button>
-          <button className="nav-pill-btn" onClick={() => scrollTo("ustalar")}>
-            Ustalar
+            Menyu
           </button>
           <button
             className={`nav-pill-btn ${totalCount > 0 ? "has-items" : ""}`}
-            onClick={() => scrollTo("bron")}
+            onClick={() => {
+              hapticLight();
+              setCartOpen(true);
+            }}
           >
-            Bron {totalCount > 0 ? `(${totalCount})` : ""}
+            Savatcha ({totalCount})
+          </button>
+          <button className="nav-pill-btn" onClick={() => scrollTo("bron")}>
+            Bron
           </button>
           <button className="nav-pill-btn" onClick={() => scrollTo("profil")}>
-            Pass
+            Profil
           </button>
         </nav>
       </header>
@@ -553,21 +557,35 @@ export default function App() {
 
         {totalCount > 0 && (
           <div className="inline-cart-banner">
-            <div>
-              <div className="mono" style={{ fontSize: 10.5, opacity: 0.72 }}>
-                SAVATCHA · {totalCount} TA XIZMAT · {totalMinutes} DAQIQA
-              </div>
-              <div className="mono" style={{ fontSize: 15, fontWeight: 700, marginTop: 2 }}>
-                {formatSum(totalAmount)}
+            <div className="cart-dock-top">
+              <div>
+                <div className="mono" style={{ fontSize: 10.5, opacity: 0.72 }}>
+                  SAVATCHA · {totalCount} TA XIZMAT · {totalMinutes} DAQIQA
+                </div>
+                <div className="mono" style={{ fontSize: 15, fontWeight: 700, marginTop: 2 }}>
+                  {formatSum(totalAmount)}
+                </div>
               </div>
             </div>
-            <button
-              type="button"
-              className="cart-dock-cta"
-              onClick={() => scrollTo("bron")}
-            >
-              Bron qilishga o'tish <ArrowRight size={13} />
-            </button>
+            <div className="cart-dock-actions">
+              <button
+                type="button"
+                className="cart-dock-secondary"
+                onClick={() => {
+                  hapticLight();
+                  setCartOpen(true);
+                }}
+              >
+                <ShoppingBag size={12} /> Savatchaga o'tish
+              </button>
+              <button
+                type="button"
+                className="cart-dock-cta"
+                onClick={() => scrollTo("bron")}
+              >
+                Bron qilish <ArrowRight size={13} />
+              </button>
+            </div>
           </div>
         )}
       </section>
@@ -1008,26 +1026,218 @@ export default function App() {
         )}
       </section>
 
-      {/* FLOATING SAVATCHA BAR */}
-      {totalCount > 0 && (
+      {/* FLOATING SAVATCHA O'TISH MENYUSI */}
+      {totalCount > 0 && !cartOpen && (
         <div className="cart-dock">
-          <div className="cart-dock-meta">
-            <span className="cart-dock-sub">
-              <ShoppingBag
-                size={11}
-                style={{ verticalAlign: "-1px", marginRight: 5 }}
-              />
-              {totalCount} ta xizmat · {totalMinutes} daqiqa
-            </span>
-            <span className="cart-dock-total">{formatSum(totalAmount)}</span>
+          <div className="cart-dock-top">
+            <div className="cart-dock-meta">
+              <span className="cart-dock-sub">
+                <ShoppingBag
+                  size={11}
+                  style={{ verticalAlign: "-1px", marginRight: 5 }}
+                />
+                {totalCount} ta xizmat · {totalMinutes} daqiqa
+              </span>
+              <span className="cart-dock-total">{formatSum(totalAmount)}</span>
+            </div>
           </div>
-          <button
-            type="button"
-            className="cart-dock-cta"
-            onClick={() => scrollTo("bron")}
-          >
-            Bron qilishga o'tish <ArrowRight size={13} />
-          </button>
+          <div className="cart-dock-actions">
+            <button
+              type="button"
+              className="cart-dock-secondary"
+              onClick={() => {
+                hapticLight();
+                setCartOpen(true);
+              }}
+            >
+              <ShoppingBag size={12} /> Savatchaga o'tish
+            </button>
+            <button
+              type="button"
+              className="cart-dock-cta"
+              onClick={() => scrollTo("bron")}
+            >
+              Bron qilish <ArrowRight size={13} />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* SAVATCHA MODAL / DRAWER */}
+      {cartOpen && (
+        <div
+          className="drawer-backdrop"
+          onClick={() => {
+            hapticLight();
+            setCartOpen(false);
+          }}
+        >
+          <div className="drawer-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="drawer-head">
+              <div>
+                <div className="mono" style={{ fontSize: 10, opacity: 0.7 }}>
+                  TANLANGAN XIZMATLAR
+                </div>
+                <div
+                  style={{
+                    fontFamily: "var(--font-display)",
+                    fontSize: 22,
+                    fontWeight: 700,
+                  }}
+                >
+                  Savatcha ({totalCount})
+                </div>
+              </div>
+              <button
+                type="button"
+                className="drawer-close"
+                onClick={() => {
+                  hapticLight();
+                  setCartOpen(false);
+                }}
+                aria-label="Yopish"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="drawer-body">
+              {selectedServices.length === 0 ? (
+                <div style={{ textAlign: "center", padding: "32px 12px" }}>
+                  <ShoppingBag
+                    size={34}
+                    strokeWidth={1.5}
+                    style={{ opacity: 0.45, marginBottom: 10 }}
+                  />
+                  <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>
+                    Savatchangiz bo'sh
+                  </div>
+                  <div style={{ fontSize: 13, opacity: 0.7, marginBottom: 18 }}>
+                    Xizmat yoki kombo paketni menyudan tanlang.
+                  </div>
+                  <button
+                    type="button"
+                    className="submit-editorial-btn"
+                    onClick={() => {
+                      setCartOpen(false);
+                      scrollTo("xizmatlar");
+                    }}
+                  >
+                    Menyuga o'tish <ArrowRight size={16} />
+                  </button>
+                </div>
+              ) : (
+                <>
+                  {selectedServices.map((s) => (
+                    <div key={s.id} className="drawer-item">
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontWeight: 700, fontSize: 15 }}>
+                          {s.name}
+                        </div>
+                        <div className="mono" style={{ fontSize: 11, opacity: 0.7, marginTop: 2 }}>
+                          {s.duration} · {formatSum(s.newPrice)}
+                        </div>
+                      </div>
+
+                      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                        <button
+                          type="button"
+                          className="mini-qty-milk"
+                          onClick={() => changeQty(s.id, -1)}
+                          aria-label="Kamaytirish"
+                        >
+                          <Minus size={11} />
+                        </button>
+                        <span className="mono" style={{ fontSize: 12, fontWeight: 700, minWidth: 18, textAlign: "center" }}>
+                          {s.qty}
+                        </span>
+                        <button
+                          type="button"
+                          className="mini-qty-milk"
+                          onClick={() => changeQty(s.id, 1)}
+                          aria-label="Ko'paytirish"
+                        >
+                          <Plus size={11} />
+                        </button>
+                        <button
+                          type="button"
+                          className="mini-qty-milk"
+                          onClick={() => removeFromCart(s.id)}
+                          aria-label="O'chirish"
+                        >
+                          <Trash2 size={11} />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+
+                  <label
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      padding: "14px 0 4px",
+                      fontSize: 13.5,
+                      cursor: "pointer",
+                    }}
+                  >
+                    <span>Issiq sochiq va yuz kompressi (+25 000 so'm)</span>
+                    <input
+                      type="checkbox"
+                      checked={includeTowel}
+                      onChange={(e) => {
+                        hapticLight();
+                        setIncludeTowel(e.target.checked);
+                      }}
+                    />
+                  </label>
+                </>
+              )}
+            </div>
+
+            {selectedServices.length > 0 && (
+              <div className="drawer-foot">
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    marginBottom: 12,
+                  }}
+                >
+                  <div>
+                    <div className="mono" style={{ fontSize: 10.5, opacity: 0.7 }}>
+                      UMUMIY VAQT: {totalMinutes} DAQIQA
+                    </div>
+                    <div className="mono" style={{ fontSize: 17, fontWeight: 700 }}>
+                      {formatSum(totalAmount)}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="nav-pill-btn"
+                    onClick={() => {
+                      setCartOpen(false);
+                      scrollTo("xizmatlar");
+                    }}
+                  >
+                    + Xizmat qo'shish
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  className="submit-editorial-btn"
+                  onClick={() => {
+                    setCartOpen(false);
+                    scrollTo("bron");
+                  }}
+                >
+                  Bron qilishga o'tish <ArrowRight size={17} />
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>

@@ -13,7 +13,7 @@ export function getBot() {
     const webAppUrl =
       process.env.WEBAPP_URL ||
       process.env.RENDER_EXTERNAL_URL ||
-      "http://localhost:5173";
+      "https://barber-0ker.onrender.com";
     const firstName = ctx.from?.first_name || "Mehmon";
 
     const keyboard = new InlineKeyboard().webApp(
@@ -82,6 +82,42 @@ export async function sendBookingConfirmation(telegramId) {
   } catch (err) {
     console.error(
       `Mijozga (${numericId}) Telegram xabari yuborishda xatolik:`,
+      err.message
+    );
+  }
+}
+
+export async function sendAdminBookingAlert(booking) {
+  const bot = getBot();
+  const adminChatId = String(process.env.ADMIN_CHAT_ID || "6515742580").trim();
+  if (!bot || !adminChatId) return;
+
+  const itemsList = Array.isArray(booking?.items)
+    ? booking.items
+        .map((it) => `• ${it.name}${it.qty > 1 ? ` ×${it.qty}` : ""}`)
+        .join("\n")
+    : "";
+
+  const totalText = `${Number(booking?.totalAmount || 0).toLocaleString("ru-RU")} so'm`;
+
+  const message = [
+    `🔔 Yangi buyurtma! (#${String(booking?.id || "").padStart(4, "0")})`,
+    "",
+    `👤 Mijoz: ${booking?.user?.name || "Noma'lum"}`,
+    `📞 Telefon: ${booking?.user?.phone || "—"}`,
+    `✂️ Usta: ${booking?.barber || "—"}`,
+    `📅 Sana/Vaqt: ${booking?.date || "—"} · ${booking?.time || "—"}`,
+    itemsList ? `\n🧾 Xizmatlar:\n${itemsList}` : "",
+    `\n💰 Jami: ${totalText}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  try {
+    await bot.api.sendMessage(adminChatId, message);
+  } catch (err) {
+    console.error(
+      `Adminga (${adminChatId}) yangi buyurtma xabari yuborishda xatolik:`,
       err.message
     );
   }

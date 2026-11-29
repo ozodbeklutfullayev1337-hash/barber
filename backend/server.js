@@ -4,7 +4,11 @@ import dotenv from "dotenv";
 import express from "express";
 import cors from "cors";
 import { PrismaClient } from "@prisma/client";
-import { startBot, sendBookingConfirmation } from "./src/bot.js";
+import {
+  startBot,
+  sendBookingConfirmation,
+  sendAdminBookingAlert,
+} from "./src/bot.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -229,7 +233,10 @@ app.post("/api/bookings", async (req, res) => {
       include: { user: true },
     });
 
-    await sendBookingConfirmation(safeTelegramId);
+    await Promise.allSettled([
+      sendBookingConfirmation(safeTelegramId),
+      sendAdminBookingAlert(booking),
+    ]);
 
     res.status(201).json(booking);
   } catch (err) {
