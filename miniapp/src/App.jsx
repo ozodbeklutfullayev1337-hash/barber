@@ -97,9 +97,22 @@ function DuotoneImage({ src, alt, tone = "milk", className = "" }) {
   );
 }
 
+const ADMIN_ID = String(import.meta.env.VITE_ADMIN_ID || "6515742580").trim();
+
 export default function App() {
   const tg = typeof window !== "undefined" ? window.Telegram?.WebApp : null;
   const tgUser = tg?.initDataUnsafe?.user;
+  const isAdmin = Boolean(tgUser?.id) && String(tgUser.id) === ADMIN_ID;
+
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      window.location.pathname.startsWith("/admin") &&
+      !isAdmin
+    ) {
+      window.location.replace("/");
+    }
+  }, [isAdmin]);
 
   const hapticLight = () => {
     try {
@@ -1122,8 +1135,14 @@ export default function App() {
         </div>
       )}
 
-      {/* 6-BUTTON FLOATING PILL BOTTOM NAVIGATION DOCK */}
-      <nav className="bottom-pill-dock" aria-label="Pastki navigatsiya">
+      {/* FLOATING PILL BOTTOM NAVIGATION DOCK */}
+      <nav
+        className="bottom-pill-dock"
+        aria-label="Pastki navigatsiya"
+        style={{
+          gridTemplateColumns: isAdmin ? "repeat(6, 1fr)" : "repeat(5, 1fr)",
+        }}
+      >
         <button
           type="button"
           className={`dock-pill-btn ${activeNav === "asosiy" ? "active" : ""}`}
@@ -1204,17 +1223,19 @@ export default function App() {
           <span>Profil</span>
         </button>
 
-        <button
-          type="button"
-          className="dock-pill-btn"
-          onClick={() => {
-            hapticLight();
-            window.location.assign("/admin");
-          }}
-        >
-          <Shield size={16} strokeWidth={1.8} />
-          <span>Admin</span>
-        </button>
+        {isAdmin && (
+          <button
+            type="button"
+            className="dock-pill-btn"
+            onClick={() => {
+              hapticLight();
+              window.location.assign("/admin");
+            }}
+          >
+            <Shield size={16} strokeWidth={1.8} />
+            <span>Admin</span>
+          </button>
+        )}
       </nav>
 
       {/* SEVIMLILAR MODAL / DRAWER */}

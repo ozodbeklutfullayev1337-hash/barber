@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
-import { BarChart3, CalendarCheck, Scissors, UserCheck } from "lucide-react";
+import { BarChart3, CalendarCheck, Scissors, ShieldAlert, UserCheck } from "lucide-react";
 import BookingsPage from "./components/BookingsPage.jsx";
 import ServicesPage from "./components/ServicesPage.jsx";
 import BarbersPage from "./components/BarbersPage.jsx";
 import DashboardPage from "./components/DashboardPage.jsx";
 
+const ADMIN_ID = String(import.meta.env.VITE_ADMIN_ID || "6515742580").trim();
+
 export default function App() {
+  const tg = typeof window !== "undefined" ? window.Telegram?.WebApp : null;
+  const tgUserId = tg?.initDataUnsafe?.user?.id;
+  const isAdmin = Boolean(tgUserId) && String(tgUserId) === ADMIN_ID;
+
   const [tab, setTab] = useState("bookings");
   const [analytics, setAnalytics] = useState(null);
   const [bookings, setBookings] = useState([]);
@@ -15,7 +21,15 @@ export default function App() {
   const [users, setUsers] = useState([]);
   const [live, setLive] = useState(true);
 
+  useEffect(() => {
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+  }, [tg]);
+
   const fetchAll = useCallback(async () => {
+    if (!isAdmin) return;
     try {
       const [aRes, bRes, sRes, cRes, brRes, uRes] = await Promise.all([
         fetch("/api/analytics"),
@@ -56,13 +70,73 @@ export default function App() {
     } catch {
       setLive(false);
     }
-  }, []);
+  }, [isAdmin]);
 
   useEffect(() => {
+    if (!isAdmin) return;
     fetchAll();
     const timer = setInterval(fetchAll, 5000);
     return () => clearInterval(timer);
-  }, [fetchAll]);
+  }, [fetchAll, isAdmin]);
+
+  if (!isAdmin) {
+    return (
+      <div
+        className="admin-shell"
+        style={{
+          minHeight: "100vh",
+          display: "grid",
+          placeItems: "center",
+          padding: 24,
+          background: "var(--milk)",
+        }}
+      >
+        <div
+          className="sheet-card-oxblood"
+          style={{ maxWidth: 420, width: "100%", padding: 28, textAlign: "center" }}
+        >
+          <div
+            style={{
+              width: 52,
+              height: 52,
+              borderRadius: "50%",
+              background: "var(--ink)",
+              color: "var(--foam)",
+              display: "grid",
+              placeItems: "center",
+              margin: "0 auto 14px",
+            }}
+          >
+            <ShieldAlert size={24} />
+          </div>
+          <div className="mono" style={{ fontSize: 10.5, opacity: 0.78, marginBottom: 6 }}>
+            403 · KIRISH CHEKLANGAN
+          </div>
+          <h1
+            style={{
+              fontFamily: "var(--font-display)",
+              fontSize: 28,
+              margin: "0 0 10px",
+            }}
+          >
+            Ruxsat yo'q
+          </h1>
+          <p style={{ fontSize: 13.5, lineHeight: 1.55, opacity: 0.85, margin: "0 0 22px" }}>
+            Ushbu bo'lim faqat administrator Telegram akkaunti orqali kirilganda
+            ochiladi.
+          </p>
+          <button
+            type="button"
+            className="btn-foam"
+            style={{ width: "100%", justifyContent: "center" }}
+            onClick={() => window.location.assign("/")}
+          >
+            Foydalanuvchi sahifasiga qaytish
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   const handleStatusChange = async (id, status) => {
     const res = await fetch(`/api/bookings/${id}/status`, {
