@@ -1,87 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import {
-  Calendar,
-  ChevronRight,
-  Clock,
-  Compass,
-  Crown,
-  Flame,
-  Home,
-  Minus,
-  Plus,
-  RotateCcw,
-  Scissors,
-  ShoppingBag,
-  Trash2,
-  User,
-  X,
-} from "lucide-react";
-
-const ONBOARDING_SLIDES = [
-  {
-    kicker: "I · TRADITSIYA",
-    titleBefore: "Sukunat va ",
-    titleAccent: "klassik mahorat",
-    desc: "Shovqinsiz shaxsiy kabinetlar, tabiiy efir moylari va 2016-yildan beri sayqallangan erkaklar parvarishi.",
-    Icon: Scissors,
-  },
-  {
-    kicker: "II · MAROSIM",
-    titleBefore: "52° issiq sochiq ",
-    titleAccent: "va ustara",
-    desc: "Har bir tashrif — yuz bug'i, xushbo'y losyonlar va ustaning millimetrigacha aniq qo'l mehnati.",
-    Icon: Flame,
-  },
-  {
-    kicker: "III · A'ZOLIK",
-    titleBefore: "Shaxsiy klub ",
-    titleAccent: "imtiyozi",
-    desc: "O'zingizga mos usta va vaqtni 30 soniyada band qiling. Sizni faqat qulay kreslo kutadi.",
-    Icon: Crown,
-  },
-];
-
-const EDITORIAL_RITUALS = [
-  {
-    id: 1,
-    label: "Skin Fade",
-    tag: "SIGNATURE CUT",
-    title: "Millimetrli Skin Fade",
-    subtitle: "Noldan silliq o'tish va klassik qaychi texnikasi uyg'unligi.",
-    img: "https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    id: 2,
-    label: "52° Kompress",
-    tag: "HOT TOWEL RITUAL",
-    title: "52° Issiq Sochiq",
-    subtitle: "Evkalipt bug'i terini yumshatadi va to'liq dam olish bag'ishlaydi.",
-    img: "https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    id: 3,
-    label: "Ustalar",
-    tag: "MASTER BARBERS",
-    title: "Klub Ustalarimiz",
-    subtitle: "Sardor, Jasur, Aziz va Bekzod — ko'p yillik tajriba sohiblari.",
-    img: "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=800&q=80",
-  },
-  {
-    id: 4,
-    label: "Kombo",
-    tag: "FULL GROOMING",
-    title: "To'liq Qiyofa Marosimi",
-    subtitle: "Soch turmagi, soqol geometriyasi va yakuniy parvarish birgalikda.",
-    img: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=800&q=80",
-  },
-];
-
-const DEFAULT_BARBERS = [
-  { name: "Sardor", specialty: "Top Barber" },
-  { name: "Jasur", specialty: "Senior Barber" },
-  { name: "Aziz", specialty: "Soqol ustasi" },
-  { name: "Bekzod", specialty: "Master Barber" },
-];
+import { ArrowRight, Minus, Plus, RotateCcw } from "lucide-react";
 
 const TIME_SLOTS = [
   "10:00",
@@ -96,32 +14,27 @@ const TIME_SLOTS = [
   "20:00",
 ];
 
-const UPSELL_PRICE = 25000;
-const UPSELL_ITEM = {
-  id: "upsell-hot-towel",
-  name: "52° issiq sochiq va yuz kompressi",
-  newPrice: UPSELL_PRICE,
-  qty: 1,
-};
+const HERO_IMAGE =
+  "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=900&q=80";
 
-const formatSum = (n) => `${Number(n || 0).toLocaleString("ru-RU")} SO'M`;
+const formatSum = (n) => `${Number(n || 0).toLocaleString("ru-RU")} so'm`;
 
 function getUpcomingDays() {
   const days = [];
-  const weekDays = ["YAK", "DUSH", "SESH", "CHOR", "PAY", "JUM", "SHAN"];
+  const weekDays = ["Yak", "Dush", "Sesh", "Chor", "Pay", "Jum", "Shan"];
   const months = [
-    "YAN",
-    "FEV",
-    "MAR",
-    "APR",
-    "MAY",
-    "IYN",
-    "IYL",
-    "AVG",
-    "SEN",
-    "OKT",
-    "NOY",
-    "DEK",
+    "Yan",
+    "Fev",
+    "Mar",
+    "Apr",
+    "May",
+    "Iyn",
+    "Iyl",
+    "Avg",
+    "Sen",
+    "Okt",
+    "Noy",
+    "Dek",
   ];
   for (let i = 0; i < 6; i++) {
     const d = new Date();
@@ -129,13 +42,34 @@ function getUpcomingDays() {
     const iso = d.toISOString().split("T")[0];
     const label =
       i === 0
-        ? "BUGUN"
+        ? "Bugun"
         : i === 1
-        ? "ERTAGA"
+        ? "Ertaga"
         : `${d.getDate()} ${months[d.getMonth()]} · ${weekDays[d.getDay()]}`;
     days.push({ value: iso, label });
   }
   return days;
+}
+
+function DuotoneImage({ src, alt, tone = "milk", className = "" }) {
+  const [failed, setFailed] = useState(!src);
+
+  return (
+    <div
+      className={`duotone-frame duotone-${tone} ${
+        failed ? "is-fallback" : ""
+      } ${className}`}
+    >
+      {src && !failed && (
+        <img
+          src={src}
+          alt={alt}
+          loading="lazy"
+          onError={() => setFailed(true)}
+        />
+      )}
+    </div>
+  );
 }
 
 export default function App() {
@@ -168,42 +102,28 @@ export default function App() {
     if (tgUser?.first_name) {
       return [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ");
     }
-    return localStorage.getItem("barber_user_name") || "Mehmon";
+    return localStorage.getItem("barber_user_name") || "";
   }, [tgUser]);
 
-  const [showPreloader, setShowPreloader] = useState(
-    () => !sessionStorage.getItem("barber_preloaded")
-  );
-  const [showOnboarding, setShowOnboarding] = useState(
-    () => !localStorage.getItem("barber_onboarded")
-  );
-  const [slideIdx, setSlideIdx] = useState(0);
-
-  const [tab, setTab] = useState("home");
   const [services, setServices] = useState([]);
-  const [barbers, setBarbers] = useState(DEFAULT_BARBERS);
+  const [barbers, setBarbers] = useState([]);
+  const [bookings, setBookings] = useState([]);
   const [loadingServices, setLoadingServices] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState("Barchasi");
 
-  const [activeRitual, setActiveRitual] = useState(null);
-  const [seenRituals, setSeenRituals] = useState([]);
-  const [sheetService, setSheetService] = useState(null);
-
-  const [cart, setCart] = useState([]);
-  const [includeUpsell, setIncludeUpsell] = useState(false);
+  const [selectedServices, setSelectedServices] = useState([]);
+  const [selectedBarber, setSelectedBarber] = useState("");
+  const [includeTowel, setIncludeTowel] = useState(false);
 
   const days = useMemo(() => getUpcomingDays(), []);
-  const [customerName, setCustomerName] = useState(defaultName);
+  const [name, setName] = useState(defaultName);
   const [phone, setPhone] = useState(
     () => localStorage.getItem("barber_user_phone") || "+998 "
   );
-  const [barber, setBarber] = useState(DEFAULT_BARBERS[0].name);
   const [date, setDate] = useState(days[0].value);
   const [time, setTime] = useState("15:00");
   const [submitting, setSubmitting] = useState(false);
-
-  const [bookings, setBookings] = useState([]);
-  const [loadingBookings, setLoadingBookings] = useState(false);
+  const [confirmedTicket, setConfirmedTicket] = useState(null);
   const [toast, setToast] = useState("");
 
   useEffect(() => {
@@ -211,20 +131,20 @@ export default function App() {
       tg.ready();
       tg.expand();
       try {
-        tg.setHeaderColor("#080809");
-        tg.setBackgroundColor("#080809");
+        tg.setHeaderColor("#F4EFE4");
+        tg.setBackgroundColor("#140A0B");
       } catch {}
     }
   }, [tg]);
 
-  useEffect(() => {
-    if (!showPreloader) return;
-    const t = setTimeout(() => {
-      sessionStorage.setItem("barber_preloaded", "1");
-      setShowPreloader(false);
-    }, 1450);
-    return () => clearTimeout(t);
-  }, [showPreloader]);
+  const loadBookings = () => {
+    fetch(`/api/bookings?telegramId=${encodeURIComponent(clientTelegramId)}`)
+      .then((r) => r.json())
+      .then((data) => {
+        if (Array.isArray(data)) setBookings(data);
+      })
+      .catch(() => {});
+  };
 
   useEffect(() => {
     fetch("/api/services")
@@ -232,7 +152,6 @@ export default function App() {
       .then((data) => {
         if (Array.isArray(data)) setServices(data);
       })
-      .catch(() => showToast("XIZMATLAR YUKLANMADI"))
       .finally(() => setLoadingServices(false));
 
     fetch("/api/barbers")
@@ -240,38 +159,16 @@ export default function App() {
       .then((data) => {
         if (Array.isArray(data) && data.length > 0) {
           setBarbers(data);
-          setBarber(data[0].name);
+          setSelectedBarber(data[0].name);
         }
-      })
-      .catch(() => {});
-  }, []);
+      });
 
-  const loadBookings = () => {
-    setLoadingBookings(true);
-    fetch(`/api/bookings?telegramId=${encodeURIComponent(clientTelegramId)}`)
-      .then((r) => r.json())
-      .then((data) => {
-        if (Array.isArray(data)) setBookings(data);
-      })
-      .catch(() => {})
-      .finally(() => setLoadingBookings(false));
-  };
-
-  useEffect(() => {
-    if (tab === "profile") {
-      loadBookings();
-    }
-  }, [tab, clientTelegramId]);
+    loadBookings();
+  }, [clientTelegramId]);
 
   const showToast = (msg) => {
     setToast(msg);
     setTimeout(() => setToast(""), 2400);
-  };
-
-  const finishOnboarding = () => {
-    hapticLight();
-    localStorage.setItem("barber_onboarded", "true");
-    setShowOnboarding(false);
   };
 
   const categories = useMemo(() => {
@@ -284,23 +181,20 @@ export default function App() {
     return services.filter((s) => s.category === selectedCategory);
   }, [services, selectedCategory]);
 
-  const addToCart = (service) => {
+  const toggleOrAddService = (service) => {
     hapticLight();
-    setCart((prev) => {
-      const existing = prev.find((item) => item.id === service.id);
-      if (existing) {
-        return prev.map((item) =>
-          item.id === service.id ? { ...item, qty: item.qty + 1 } : item
-        );
+    setSelectedServices((prev) => {
+      const exists = prev.find((item) => item.id === service.id);
+      if (exists) {
+        return prev.filter((item) => item.id !== service.id);
       }
       return [...prev, { ...service, qty: 1 }];
     });
-    showToast(`${service.name.toUpperCase()} TANLANDI`);
   };
 
-  const updateQty = (id, delta) => {
+  const changeQty = (id, delta) => {
     hapticLight();
-    setCart((prev) =>
+    setSelectedServices((prev) =>
       prev
         .map((item) =>
           item.id === id ? { ...item, qty: item.qty + delta } : item
@@ -309,36 +203,56 @@ export default function App() {
     );
   };
 
-  const cartCount = cart.reduce((sum, i) => sum + i.qty, 0);
-  const servicesSubtotal = cart.reduce(
-    (sum, i) => sum + Number(i.newPrice) * i.qty,
+  const totalCount = selectedServices.reduce((s, i) => s + i.qty, 0);
+  const servicesSum = selectedServices.reduce(
+    (s, i) => s + Number(i.newPrice) * i.qty,
     0
   );
   const totalAmount =
-    servicesSubtotal + (cart.length > 0 && includeUpsell ? UPSELL_PRICE : 0);
+    servicesSum + (selectedServices.length > 0 && includeTowel ? 25000 : 0);
 
-  const handleConfirmBooking = async (e) => {
+  const scrollTo = (id) => {
+    hapticLight();
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleSubmitBooking = async (e) => {
     e.preventDefault();
     hapticLight();
-    if (cart.length === 0) return;
-    if (!customerName.trim() || phone.replace(/\D/g, "").length < 9) {
-      showToast("ISM VA TELEFONNI KIRITING");
+
+    if (selectedServices.length === 0) {
+      showToast("Avval kamida bitta xizmat tanlang");
+      scrollTo("xizmatlar");
+      return;
+    }
+    if (!selectedBarber) {
+      showToast("Ustani tanlang");
+      scrollTo("ustalar");
+      return;
+    }
+    if (!name.trim() || phone.replace(/\D/g, "").length < 9) {
+      showToast("Ism va telefon (+998) ni kiriting");
       return;
     }
 
     setSubmitting(true);
-    localStorage.setItem("barber_user_name", customerName.trim());
+    localStorage.setItem("barber_user_name", name.trim());
     localStorage.setItem("barber_user_phone", phone.trim());
 
-    const itemsPayload = cart.map((item) => ({
-      id: item.id,
-      name: item.name,
-      newPrice: item.newPrice,
-      qty: item.qty,
+    const itemsPayload = selectedServices.map((s) => ({
+      id: s.id,
+      name: s.name,
+      newPrice: s.newPrice,
+      qty: s.qty,
     }));
 
-    if (includeUpsell) {
-      itemsPayload.push(UPSELL_ITEM);
+    if (includeTowel) {
+      itemsPayload.push({
+        id: "towel-compress",
+        name: "Issiq sochiq va yuz kompressi",
+        newPrice: 25000,
+        qty: 1,
+      });
     }
 
     try {
@@ -347,914 +261,635 @@ export default function App() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           telegramId: clientTelegramId,
-          name: customerName.trim(),
+          name: name.trim(),
           phone: phone.trim(),
           items: itemsPayload,
           totalAmount,
-          barber,
+          barber: selectedBarber,
           date,
           time,
         }),
       });
 
-      if (!res.ok) throw new Error("Booking failed");
+      if (!res.ok) throw new Error("Server error");
 
+      const created = await res.json();
       hapticSuccess();
-      setCart([]);
-      setIncludeUpsell(false);
-      showToast("BRON TASDIQLANDI");
-
-      if (tg && tg.initData) {
-        setTimeout(() => {
-          tg.close();
-        }, 700);
-      } else {
-        setTab("profile");
-        loadBookings();
-      }
+      setConfirmedTicket(created);
+      setSelectedServices([]);
+      setIncludeTowel(false);
+      loadBookings();
+      showToast("Bron muvaffaqiyatli yaratildi");
     } catch {
-      showToast("XATOLIK YUZ BERDI");
+      showToast("Bron yuborishda xatolik yuz berdi");
     } finally {
       setSubmitting(false);
     }
   };
 
-  const handleReorder = (booking) => {
+  const handleRepeatBooking = (b) => {
     hapticLight();
-    const items = Array.isArray(booking.items) ? booking.items : [];
-    const regularItems = [];
-    let hasUpsell = false;
-
-    for (const item of items) {
-      if (item.id === UPSELL_ITEM.id) {
-        hasUpsell = true;
+    const items = Array.isArray(b.items) ? b.items : [];
+    const matched = [];
+    let towel = false;
+    for (const it of items) {
+      if (it.id === "towel-compress") {
+        towel = true;
       } else {
-        const matched = services.find(
-          (s) => s.id === item.id || s.name === item.name
-        );
-        regularItems.push({
-          ...(matched || item),
-          qty: item.qty || 1,
-        });
+        const svc = services.find((s) => s.id === it.id || s.name === it.name);
+        if (svc) matched.push({ ...svc, qty: it.qty || 1 });
       }
     }
-
-    if (regularItems.length > 0) {
-      setCart(regularItems);
-      setIncludeUpsell(hasUpsell);
-      if (booking.barber) setBarber(booking.barber);
-      setTab("cart");
-      showToast("TAKRORLASH UCHUN YUKLANDI");
+    if (matched.length > 0) {
+      setSelectedServices(matched);
+      setIncludeTowel(towel);
+      if (b.barber) setSelectedBarber(b.barber);
+      setConfirmedTicket(null);
+      scrollTo("bron");
+      showToast("Buyurtma shaklga yuklandi");
     }
-  };
-
-  const switchTab = (nextTab) => {
-    hapticLight();
-    setTab(nextTab);
-  };
-
-  // Cinematic Preloader
-  if (showPreloader) {
-    return (
-      <div className="preloader-screen">
-        <div className="preloader-brand">BARBER &amp; CO.</div>
-        <div className="preloader-line" />
-        <div className="preloader-est">EST. 2016 · TASHKENT</div>
-      </div>
-    );
-  }
-
-  // Luxury 3-Slide Onboarding
-  if (showOnboarding) {
-    const slide = ONBOARDING_SLIDES[slideIdx];
-    const SlideIcon = slide.Icon;
-    const isLast = slideIdx === ONBOARDING_SLIDES.length - 1;
-    const progressPct = ((slideIdx + 1) / ONBOARDING_SLIDES.length) * 100;
-
-    return (
-      <div className="onboarding-screen">
-        <div className="onboarding-top">
-          <span className="club-kicker">BARBER &amp; CO. · EST. 2016</span>
-          <button className="skip-link" onClick={finishOnboarding}>
-            O'TKAZISH
-          </button>
-        </div>
-
-        <div className="onboarding-center">
-          <div className="onboarding-emblem">
-            <SlideIcon size={40} strokeWidth={1.3} />
-          </div>
-          <div className="club-kicker" style={{ marginBottom: 12 }}>
-            {slide.kicker}
-          </div>
-          <h1 className="onboarding-title">
-            {slide.titleBefore}
-            <em>{slide.titleAccent}</em>
-          </h1>
-          <p className="onboarding-desc">{slide.desc}</p>
-        </div>
-
-        <div>
-          <div className="gold-progress-track">
-            <div
-              className="gold-progress-fill"
-              style={{ width: `${progressPct}%` }}
-            />
-          </div>
-          <button
-            className="gold-btn"
-            onClick={() => {
-              hapticLight();
-              if (isLast) finishOnboarding();
-              else setSlideIdx((s) => s + 1);
-            }}
-          >
-            {isLast ? "KLUBGA KIRISH" : "DAVOM ETISH"}
-            <ChevronRight size={16} />
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  const renderEditorialCard = (service) => {
-    const inCart = cart.find((c) => c.id === service.id);
-    return (
-      <div
-        key={service.id}
-        className="editorial-card"
-        onClick={() => {
-          hapticLight();
-          setSheetService(service);
-        }}
-      >
-        <div className="editorial-img-wrap">
-          <img src={service.imageUrl} alt={service.name} />
-          <div className="editorial-img-fade" />
-          <span className="duration-gold-pill">{service.duration}</span>
-          <span className="category-tag">{service.category}</span>
-        </div>
-        <div className="editorial-body">
-          <h3 className="editorial-title">{service.name}</h3>
-          <p className="editorial-desc">{service.description}</p>
-          <div className="editorial-footer">
-            <div>
-              {service.oldPrice && (
-                <span className="price-old-luxury">
-                  {formatSum(service.oldPrice)}
-                </span>
-              )}
-              <span className="price-gold-luxury">
-                {formatSum(service.newPrice)}
-              </span>
-            </div>
-            <button
-              className={`gold-plus-btn ${inCart ? "active" : ""}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                addToCart(service);
-              }}
-              aria-label="Tanlash"
-            >
-              {inCart ? (
-                <span>×{inCart.qty}</span>
-              ) : (
-                <Plus size={17} strokeWidth={2.2} />
-              )}
-            </button>
-          </div>
-        </div>
-      </div>
-    );
   };
 
   return (
-    <div className="club-shell">
-      {toast && <div className="toast-luxury">{toast}</div>}
+    <div className="editorial-app">
+      {toast && <div className="toast-bar">{toast}</div>}
 
-      {/* Top Header */}
-      <header className="top-header">
-        <div>
-          <div className="header-club">PRIVATE GROOMING CLUB · TASHKENT</div>
-          <h1 className="header-name">
-            {tab === "home" && (
-              <>
-                Janob <em>{customerName.split(" ")[0]}</em>
-              </>
-            )}
-            {tab === "catalog" && (
-              <>
-                Editorial <em>Menyu</em>
-              </>
-            )}
-            {tab === "cart" && (
-              <>
-                Shaxsiy <em>Bron</em>
-              </>
-            )}
-            {tab === "profile" && (
-              <>
-                Club <em>Pass</em>
-              </>
-            )}
-          </h1>
-        </div>
-        <button
-          className="header-crest"
-          onClick={() => switchTab("catalog")}
-          aria-label="Katalog"
-        >
-          <Scissors size={16} strokeWidth={1.6} />
-        </button>
+      {/* Top Sticky Bar */}
+      <header className="top-strip">
+        <span className="wordmark">BARBER &amp; CO.</span>
+        <nav className="nav-pills">
+          <button
+            className="nav-pill-btn"
+            onClick={() => scrollTo("xizmatlar")}
+          >
+            Xizmatlar
+          </button>
+          <button className="nav-pill-btn" onClick={() => scrollTo("ustalar")}>
+            Ustalar
+          </button>
+          <button
+            className={`nav-pill-btn ${totalCount > 0 ? "has-items" : ""}`}
+            onClick={() => scrollTo("bron")}
+          >
+            Bron {totalCount > 0 ? `(${totalCount})` : ""}
+          </button>
+          <button className="nav-pill-btn" onClick={() => scrollTo("profil")}>
+            Pass
+          </button>
+        </nav>
       </header>
 
-      {/* HOME TAB */}
-      {tab === "home" && (
-        <>
-          {/* VIP Membership Card */}
-          <div className="section">
-            <div className="vip-card">
-              <div className="vip-top-row">
-                <span className="vip-tier">MEMBER PASS · GOLD</span>
-                <span className="vip-card-num">
-                  NO. {String(clientTelegramId).slice(-4).padStart(4, "0")}
-                </span>
-              </div>
-              <h2 className="vip-title">
-                BARBER &amp; CO. <em>Sanctuary</em>
-              </h2>
-              <p className="vip-meta">45 daqiqa sukunat · 52° issiq sochiq</p>
-              <button
-                className="vip-cta"
-                onClick={() => switchTab("catalog")}
-              >
-                VAQT BAND QILISH
-                <ChevronRight size={15} />
-              </button>
-            </div>
+      {/* SHEET 1: HERO (MILK) */}
+      <section className="sheet sheet-milk hero-sheet">
+        <div className="hero-top-row">
+          <div>
+            <span className="kicker">TOSHKENT · EST. 2016</span>
+            <h1 className="hero-headline">
+              Qaychi va{" "}
+              <span className="serif-italic">45 daqiqa sukunat.</span>
+            </h1>
           </div>
 
-          {/* Marosimlar (Editorial Highlights) */}
-          <div className="section" style={{ paddingBottom: 4 }}>
-            <div className="section-head">
-              <h3 className="section-heading">
-                Klub <em>Marosimlari</em>
-              </h3>
-              <span className="club-kicker">EDITORIAL</span>
-            </div>
+          <div className="stamp-wrap" aria-hidden="true">
+            <svg className="stamp-ring" viewBox="0 0 100 100">
+              <defs>
+                <path
+                  id="stampPath"
+                  d="M 50, 50 m -38, 0 a 38,38 0 1,1 76,0 a 38,38 0 1,1 -76,0"
+                />
+              </defs>
+              <text
+                fill="#4A1418"
+                fontSize="9.5"
+                fontFamily="JetBrains Mono, monospace"
+                letterSpacing="2.2"
+              >
+                <textPath href="#stampPath">
+                  BARBER &amp; CO. • ATELIER •
+                </textPath>
+              </text>
+            </svg>
+            <span className="stamp-center">B&amp;CO</span>
           </div>
-          <div className="rituals-row">
-            {EDITORIAL_RITUALS.map((ritual) => (
-              <button
-                key={ritual.id}
-                className="ritual-item"
-                onClick={() => {
-                  hapticLight();
-                  setActiveRitual(ritual);
-                  if (!seenRituals.includes(ritual.id)) {
-                    setSeenRituals((prev) => [...prev, ritual.id]);
-                  }
-                }}
-              >
-                <div
-                  className={`ritual-ring ${
-                    seenRituals.includes(ritual.id) ? "seen" : ""
-                  }`}
-                >
-                  <div className="ritual-inner">
-                    <img src={ritual.img} alt={ritual.label} />
-                  </div>
-                </div>
-                <span className="ritual-label">{ritual.label}</span>
-              </button>
-            ))}
-          </div>
-
-          {/* Featured Editorial Menu */}
-          <div className="section" style={{ marginTop: 10 }}>
-            <div className="section-head">
-              <h3 className="section-heading">
-                Tanlangan <em>Xizmatlar</em>
-              </h3>
-              <button
-                className="section-link"
-                onClick={() => switchTab("catalog")}
-              >
-                BARCHASI →
-              </button>
-            </div>
-
-            {loadingServices ? (
-              <div className="glass-box" style={{ color: "var(--muted)" }}>
-                Xizmatlar yuklanmoqda...
-              </div>
-            ) : (
-              <div className="editorial-list">
-                {services.slice(0, 3).map(renderEditorialCard)}
-              </div>
-            )}
-          </div>
-        </>
-      )}
-
-      {/* CATALOG TAB (Editorial Menu) */}
-      {tab === "catalog" && (
-        <>
-          <div className="filter-bar">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                className={`filter-pill ${
-                  selectedCategory === cat ? "active" : ""
-                }`}
-                onClick={() => {
-                  hapticLight();
-                  setSelectedCategory(cat);
-                }}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-
-          <div className="section">
-            <div className="editorial-list">
-              {filteredServices.map(renderEditorialCard)}
-            </div>
-          </div>
-        </>
-      )}
-
-      {/* CART & BOOKING TAB */}
-      {tab === "cart" && (
-        <div className="section">
-          {cart.length === 0 ? (
-            <div
-              className="glass-box"
-              style={{ textAlign: "center", padding: "48px 20px" }}
-            >
-              <ShoppingBag
-                size={38}
-                strokeWidth={1.3}
-                color="var(--gold)"
-                style={{ marginBottom: 14 }}
-              />
-              <h3
-                className="serif"
-                style={{ fontSize: 25, margin: "0 0 8px", color: "var(--ivory)" }}
-              >
-                Tanlovlar ro'yxati bo'sh
-              </h3>
-              <p
-                style={{
-                  fontSize: 13.5,
-                  color: "var(--muted)",
-                  margin: "0 0 22px",
-                  lineHeight: 1.5,
-                }}
-              >
-                Menyudan o'zingizga ma'qul xizmatni tanlab, klub tashrifini band
-                qiling.
-              </p>
-              <button
-                className="gold-btn"
-                onClick={() => switchTab("catalog")}
-              >
-                MENYUGA O'TISH
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={handleConfirmBooking}>
-              {cart.map((item) => (
-                <div key={item.id} className="glass-box">
-                  <div className="cart-row">
-                    <img
-                      className="cart-img"
-                      src={item.imageUrl}
-                      alt={item.name}
-                    />
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div
-                        className="serif"
-                        style={{ fontSize: 19, fontWeight: 600, marginBottom: 2 }}
-                      >
-                        {item.name}
-                      </div>
-                      <div className="price-gold-luxury" style={{ fontSize: 13 }}>
-                        {formatSum(item.newPrice)}
-                      </div>
-                    </div>
-                    <div className="qty-pill">
-                      <button
-                        type="button"
-                        className="qty-icon-btn"
-                        onClick={() => updateQty(item.id, -1)}
-                      >
-                        {item.qty === 1 ? (
-                          <Trash2 size={13} />
-                        ) : (
-                          <Minus size={13} />
-                        )}
-                      </button>
-                      <span
-                        className="mono"
-                        style={{ fontSize: 12, minWidth: 16, textAlign: "center" }}
-                      >
-                        {item.qty}
-                      </span>
-                      <button
-                        type="button"
-                        className="qty-icon-btn"
-                        onClick={() => updateQty(item.id, 1)}
-                      >
-                        <Plus size={13} />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))}
-
-              {/* Luxury Gold Upsell Switch */}
-              <div
-                className="glass-box"
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 14,
-                  background:
-                    "linear-gradient(135deg, rgba(74,18,23,0.42), rgba(17,17,20,0.9))",
-                }}
-              >
-                <div>
-                  <div className="club-kicker" style={{ marginBottom: 4 }}>
-                    QO'SHIMCHA MAROSIM
-                  </div>
-                  <div style={{ fontSize: 13.5, lineHeight: 1.4, color: "var(--ivory)" }}>
-                    52° issiq sochiq va yuz kompressi{" "}
-                    <span className="mono" style={{ color: "var(--gold)", fontSize: 11.5 }}>
-                      (+25 000 SO'M)
-                    </span>
-                  </div>
-                </div>
-                <label className="gold-switch">
-                  <input
-                    type="checkbox"
-                    checked={includeUpsell}
-                    onChange={(e) => {
-                      hapticLight();
-                      setIncludeUpsell(e.target.checked);
-                    }}
-                  />
-                  <span className="gold-slider" />
-                </label>
-              </div>
-
-              <div className="glass-box">
-                <div style={{ marginBottom: 14 }}>
-                  <label className="luxury-label">Ismingiz</label>
-                  <input
-                    className="luxury-input"
-                    value={customerName}
-                    onChange={(e) => setCustomerName(e.target.value)}
-                    placeholder="Ismingiz"
-                    required
-                  />
-                </div>
-
-                <div style={{ marginBottom: 16 }}>
-                  <label className="luxury-label">Telefon raqamingiz</label>
-                  <input
-                    className="luxury-input"
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+998 90 123 45 67"
-                    required
-                  />
-                </div>
-
-                <div style={{ marginBottom: 16 }}>
-                  <label className="luxury-label">Usta tanlovi</label>
-                  <div className="barber-scroll">
-                    {barbers.map((b) => (
-                      <button
-                        type="button"
-                        key={b.name}
-                        className={`barber-card ${
-                          barber === b.name ? "active" : ""
-                        }`}
-                        onClick={() => {
-                          hapticLight();
-                          setBarber(b.name);
-                        }}
-                      >
-                        <div
-                          className="serif"
-                          style={{ fontSize: 19, fontWeight: 600 }}
-                        >
-                          {b.name}
-                        </div>
-                        <div
-                          style={{
-                            fontSize: 11,
-                            color: "var(--muted)",
-                            marginTop: 2,
-                          }}
-                        >
-                          {b.specialty || "Master Barber"}
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div style={{ marginBottom: 16 }}>
-                  <label className="luxury-label">
-                    <Calendar
-                      size={11}
-                      style={{ verticalAlign: "-1px", marginRight: 5 }}
-                    />
-                    Sana
-                  </label>
-                  <div className="slot-grid">
-                    {days.map((d) => (
-                      <button
-                        type="button"
-                        key={d.value}
-                        className={`slot-pill ${
-                          date === d.value ? "active" : ""
-                        }`}
-                        onClick={() => {
-                          hapticLight();
-                          setDate(d.value);
-                        }}
-                      >
-                        {d.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <label className="luxury-label">
-                    <Clock
-                      size={11}
-                      style={{ verticalAlign: "-1px", marginRight: 5 }}
-                    />
-                    Bo'sh soatlar
-                  </label>
-                  <div className="slot-grid">
-                    {TIME_SLOTS.map((t) => (
-                      <button
-                        type="button"
-                        key={t}
-                        className={`slot-pill ${time === t ? "active" : ""}`}
-                        onClick={() => {
-                          hapticLight();
-                          setTime(t);
-                        }}
-                      >
-                        {t}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div
-                className="glass-box"
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                }}
-              >
-                <span className="luxury-label" style={{ margin: 0 }}>
-                  JAMI TO'LOV
-                </span>
-                <span className="price-gold-luxury" style={{ fontSize: 18 }}>
-                  {formatSum(totalAmount)}
-                </span>
-              </div>
-
-              <button type="submit" className="gold-btn" disabled={submitting}>
-                {submitting ? "YUBORILMOQDA..." : "BRONNI TASDIQLASH"}
-              </button>
-            </form>
-          )}
         </div>
-      )}
 
-      {/* PROFILE / CLUB PASS TAB */}
-      {tab === "profile" && (
-        <div className="section">
-          <div className="vip-card" style={{ marginBottom: 20, padding: 18 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-              <div
-                style={{
-                  width: 52,
-                  height: 52,
-                  borderRadius: "50%",
-                  border: "1px solid var(--gold)",
-                  background: "var(--oxblood-soft)",
-                  display: "grid",
-                  placeItems: "center",
-                  fontFamily: "var(--serif)",
-                  fontSize: 24,
-                  color: "var(--gold-light)",
-                }}
-              >
-                {(customerName || "M").charAt(0).toUpperCase()}
-              </div>
-              <div>
-                <div className="club-kicker">KLUB A'ZOSI</div>
-                <div className="serif" style={{ fontSize: 23, fontWeight: 600 }}>
-                  {customerName}
-                </div>
-                <div className="mono" style={{ fontSize: 10, color: "var(--muted)" }}>
-                  ID · {clientTelegramId}
-                </div>
-              </div>
-            </div>
-          </div>
+        <p className="hero-sub">
+          Ortiqcha shovqinsiz klassik erkaklar sartaroshxonasi. Toza chiziqlar,
+          ustara va issiq sochiq marosimi.
+        </p>
 
-          <div className="section-head">
-            <h3 className="section-heading">
-              Mening <em>Chiptalarim</em>
-            </h3>
+        <DuotoneImage
+          src={HERO_IMAGE}
+          alt="BARBER & CO. Atelier"
+          tone="milk"
+          className="hero-photo"
+        />
+      </section>
+
+      {/* SHEET 2: XIZMATLAR (OXBLOOD) */}
+      <section id="xizmatlar" className="sheet sheet-rounded sheet-oxblood">
+        <span className="kicker">01 · MENYU</span>
+        <h2 className="section-title">
+          Xizmatlar <span className="serif-italic">ro'yxati</span>
+        </h2>
+
+        <div className="cat-row">
+          {categories.map((cat) => (
             <button
-              className="section-link"
+              key={cat}
+              className={`cat-chip ${selectedCategory === cat ? "active" : ""}`}
               onClick={() => {
                 hapticLight();
-                loadBookings();
+                setSelectedCategory(cat);
               }}
             >
-              YANGILASH
+              {cat}
             </button>
-          </div>
+          ))}
+        </div>
 
-          {loadingBookings ? (
-            <div className="glass-box" style={{ color: "var(--muted)" }}>
+        <div className="oxblood-stitch-box">
+          {loadingServices ? (
+            <div className="mono" style={{ fontSize: 12, opacity: 0.7 }}>
               Yuklanmoqda...
             </div>
-          ) : bookings.length === 0 ? (
-            <div
-              className="glass-box"
-              style={{ textAlign: "center", padding: 36, color: "var(--muted)" }}
-            >
-              Hozircha faol yoki yakunlangan chiptalar yo'q.
-            </div>
           ) : (
-            bookings.map((b) => {
-              const items = Array.isArray(b.items) ? b.items : [];
-              const statusClass =
-                b.status === "Bekor qilindi" ? "Bekor" : b.status;
-              return (
-                <div key={b.id} className="ticket-card">
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                    }}
-                  >
-                    <span className="mono" style={{ fontSize: 11, color: "var(--gold)" }}>
-                      CLUB PASS #{String(b.id).padStart(4, "0")}
-                    </span>
-                    <span className={`ticket-status ${statusClass}`}>
-                      {b.status}
-                    </span>
-                  </div>
-
-                  <div
-                    className="serif"
-                    style={{ fontSize: 22, fontWeight: 600, marginTop: 10 }}
-                  >
-                    Usta {b.barber}
-                  </div>
-                  <div
-                    className="mono"
-                    style={{ fontSize: 11, color: "var(--muted)", marginTop: 4 }}
-                  >
-                    {b.date} · {b.time}
-                  </div>
-
-                  <div className="ticket-divider" />
-
-                  <div style={{ fontSize: 13.5, color: "var(--ivory)" }}>
-                    {items.map((it, idx) => (
-                      <div key={idx} style={{ marginBottom: 5 }}>
-                        <span style={{ color: "var(--gold)", marginRight: 8 }}>
-                          ◆
-                        </span>
-                        {it.name} {it.qty > 1 ? `×${it.qty}` : ""}
+            <div className="service-list">
+              {filteredServices.map((service) => {
+                const picked = selectedServices.find(
+                  (s) => s.id === service.id
+                );
+                return (
+                  <div key={service.id} className="service-row">
+                    <div className="service-top">
+                      <DuotoneImage
+                        src={service.imageUrl}
+                        alt={service.name}
+                        tone="oxblood"
+                        className="service-thumb"
+                      />
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div className="service-leader-line">
+                          <span className="service-name">{service.name}</span>
+                          <span className="dotted-leader" />
+                          <span className="service-price">
+                            {formatSum(service.newPrice)}
+                          </span>
+                        </div>
+                        <div className="service-meta-row">
+                          <span className="service-duration">
+                            {service.duration}
+                            {service.oldPrice
+                              ? ` · eski: ${formatSum(service.oldPrice)}`
+                              : ""}
+                          </span>
+                          {picked ? (
+                            <div className="qty-inline">
+                              <button
+                                type="button"
+                                className="qty-mini"
+                                onClick={() => changeQty(service.id, -1)}
+                              >
+                                <Minus size={12} />
+                              </button>
+                              <span
+                                className="mono"
+                                style={{
+                                  fontSize: 11.5,
+                                  color: "var(--foam)",
+                                  fontWeight: 700,
+                                }}
+                              >
+                                ×{picked.qty}
+                              </span>
+                              <button
+                                type="button"
+                                className="qty-mini"
+                                onClick={() => changeQty(service.id, 1)}
+                              >
+                                <Plus size={12} />
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              className="select-btn"
+                              onClick={() => toggleOrAddService(service)}
+                            >
+                              Tanlang <ArrowRight size={12} />
+                            </button>
+                          )}
+                        </div>
                       </div>
-                    ))}
+                    </div>
+                    {service.description && (
+                      <p className="service-desc">{service.description}</p>
+                    )}
                   </div>
-
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      marginTop: 14,
-                    }}
-                  >
-                    <span className="mono" style={{ fontSize: 10, color: "var(--muted)" }}>
-                      UMUMIY QIYMAT
-                    </span>
-                    <span className="price-gold-luxury" style={{ fontSize: 15 }}>
-                      {formatSum(b.totalAmount)}
-                    </span>
-                  </div>
-
-                  <button
-                    className="repeat-btn"
-                    onClick={() => handleReorder(b)}
-                  >
-                    <RotateCcw size={13} />
-                    Yana takrorlash
-                  </button>
-                </div>
-              );
-            })
+                );
+              })}
+            </div>
           )}
         </div>
-      )}
+      </section>
 
-      {/* Editorial Ritual Overlay */}
-      {activeRitual && (
-        <div
-          className="ritual-modal"
-          onClick={() => {
-            hapticLight();
-            setActiveRitual(null);
-          }}
-        >
-          <img src={activeRitual.img} alt={activeRitual.title} />
-          <div
-            style={{
-              position: "relative",
-              zIndex: 2,
-              padding: "20px",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-            }}
-          >
-            <span className="club-kicker">{activeRitual.tag}</span>
-            <button
-              className="sheet-close-btn"
-              style={{ position: "static" }}
-              onClick={() => setActiveRitual(null)}
+      {/* SHEET 3: USTALAR (INK) */}
+      <section id="ustalar" className="sheet sheet-rounded sheet-ink">
+        <span className="kicker">02 · JAMOA</span>
+        <h2 className="section-title">
+          Bizning <span className="serif-italic">ustalar</span>
+        </h2>
+
+        <div className="barber-grid">
+          {barbers.map((b) => {
+            const isSelected = selectedBarber === b.name;
+            return (
+              <div
+                key={b.id || b.name}
+                className={`barber-card ${isSelected ? "selected" : ""}`}
+                onClick={() => {
+                  hapticLight();
+                  setSelectedBarber(b.name);
+                }}
+              >
+                <div>
+                  <DuotoneImage
+                    src={b.imageUrl}
+                    alt={b.name}
+                    tone="ink"
+                    className="barber-photo"
+                  />
+                  <div style={{ marginTop: 10 }}>
+                    <span className="barber-exp">
+                      {b.experience || "5 yil tajriba"}
+                    </span>
+                    <h3 className="barber-name">{b.name}</h3>
+                    <div className="barber-spec">{b.specialty}</div>
+                    {b.quote && <p className="barber-quote">“{b.quote}”</p>}
+                  </div>
+                </div>
+                <div className="barber-pick-pill">
+                  {isSelected ? "Tanlandi ✓" : "Tanlash →"}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* SHEET 4: BRON QILISH (MILK) */}
+      <section id="bron" className="sheet sheet-rounded sheet-milk">
+        <span className="kicker">03 · YOZILISH</span>
+        <h2 className="section-title">
+          Vaqtni <span className="serif-italic">band qilish</span>
+        </h2>
+
+        {confirmedTicket ? (
+          <div className="ticket-box" style={{ marginTop: 16 }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: 12,
+              }}
             >
-              <X size={16} />
+              <span className="mono" style={{ fontSize: 12, fontWeight: 700 }}>
+                CHIPTA #{String(confirmedTicket.id).padStart(4, "0")}
+              </span>
+              <span className="foam-badge">QABUL QILINDI</span>
+            </div>
+
+            <div
+              style={{
+                fontFamily: "var(--font-display)",
+                fontSize: 22,
+                fontWeight: 700,
+                marginBottom: 4,
+              }}
+            >
+              Usta {confirmedTicket.barber}
+            </div>
+            <div className="mono" style={{ fontSize: 12, opacity: 0.72 }}>
+              {confirmedTicket.date} · {confirmedTicket.time}
+            </div>
+
+            <div
+              style={{
+                borderTop: "1px dashed rgba(20,10,11,0.22)",
+                borderBottom: "1px dashed rgba(20,10,11,0.22)",
+                margin: "14px 0",
+                padding: "10px 0",
+                fontSize: 13.5,
+              }}
+            >
+              {Array.isArray(confirmedTicket.items) &&
+                confirmedTicket.items.map((it, idx) => (
+                  <div key={idx} style={{ marginBottom: 4 }}>
+                    • {it.name} {it.qty > 1 ? `×${it.qty}` : ""}
+                  </div>
+                ))}
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: 16,
+              }}
+            >
+              <span className="mono" style={{ fontSize: 11 }}>
+                JAMI SUMMA
+              </span>
+              <span className="mono" style={{ fontSize: 16, fontWeight: 700 }}>
+                {formatSum(confirmedTicket.totalAmount)}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              className="submit-editorial-btn"
+              onClick={() => {
+                hapticLight();
+                setConfirmedTicket(null);
+              }}
+            >
+              Yana bron qilish
             </button>
           </div>
-          <div
-            style={{
-              position: "relative",
-              zIndex: 2,
-              padding: "32px 22px 42px",
-              background:
-                "linear-gradient(to top, rgba(8,8,9,0.96), transparent)",
-            }}
-          >
-            <h2 className="serif" style={{ fontSize: 34, margin: "0 0 8px" }}>
-              {activeRitual.title}
-            </h2>
-            <p style={{ fontSize: 14.5, color: "var(--muted)", margin: 0 }}>
-              {activeRitual.subtitle}
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Bottom Sheet (Service Details) */}
-      {sheetService && (
-        <div
-          className="sheet-overlay"
-          onClick={() => {
-            hapticLight();
-            setSheetService(null);
-          }}
-        >
-          <div className="sheet-glass" onClick={(e) => e.stopPropagation()}>
-            <div className="sheet-scroll">
-              <div className="sheet-hero">
-                <img src={sheetService.imageUrl} alt={sheetService.name} />
-                <div className="sheet-hero-grad" />
-                <button
-                  className="sheet-close-btn"
-                  onClick={() => {
-                    hapticLight();
-                    setSheetService(null);
-                  }}
-                >
-                  <X size={16} />
-                </button>
+        ) : (
+          <form onSubmit={handleSubmitBooking}>
+            <div className="summary-panel">
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  marginBottom: 8,
+                }}
+              >
+                <span className="mono" style={{ fontSize: 11, opacity: 0.75 }}>
+                  TANLANGAN XIZMATLAR ({totalCount})
+                </span>
+                <span className="mono" style={{ fontSize: 11, fontWeight: 700 }}>
+                  USTA: {selectedBarber || "—"}
+                </span>
               </div>
 
-              <div className="sheet-body">
-                <div className="club-kicker">
-                  {sheetService.category} · {sheetService.duration}
+              {selectedServices.length === 0 ? (
+                <div style={{ fontSize: 13.5, opacity: 0.7 }}>
+                  Hali xizmat tanlanmadi. Yuqoridagi ro'yxatdan{" "}
+                  <button
+                    type="button"
+                    onClick={() => scrollTo("xizmatlar")}
+                    style={{
+                      background: "none",
+                      border: "none",
+                      padding: 0,
+                      color: "var(--oxblood)",
+                      fontWeight: 700,
+                      textDecoration: "underline",
+                      cursor: "pointer",
+                    }}
+                  >
+                    xizmat tanlang
+                  </button>
+                  .
                 </div>
-                <h2 className="sheet-title">{sheetService.name}</h2>
+              ) : (
+                <>
+                  {selectedServices.map((s) => (
+                    <div
+                      key={s.id}
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        fontSize: 13.5,
+                        marginBottom: 4,
+                      }}
+                    >
+                      <span>
+                        {s.name} {s.qty > 1 ? `×${s.qty}` : ""}
+                      </span>
+                      <span className="mono" style={{ fontWeight: 600 }}>
+                        {formatSum(s.newPrice * s.qty)}
+                      </span>
+                    </div>
+                  ))}
+                  <label
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      marginTop: 10,
+                      paddingTop: 10,
+                      borderTop: "1px dashed rgba(20,10,11,0.18)",
+                      fontSize: 13,
+                      cursor: "pointer",
+                    }}
+                  >
+                    <span>Issiq sochiq va yuz kompressi (+25 000 so'm)</span>
+                    <input
+                      type="checkbox"
+                      checked={includeTowel}
+                      onChange={(e) => {
+                        hapticLight();
+                        setIncludeTowel(e.target.checked);
+                      }}
+                    />
+                  </label>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      marginTop: 10,
+                      paddingTop: 10,
+                      borderTop: "1px solid rgba(20,10,11,0.16)",
+                      fontWeight: 700,
+                    }}
+                  >
+                    <span className="mono" style={{ fontSize: 11 }}>
+                      JAMI
+                    </span>
+                    <span className="mono" style={{ fontSize: 16 }}>
+                      {formatSum(totalAmount)}
+                    </span>
+                  </div>
+                </>
+              )}
+            </div>
 
+            <div className="field-block">
+              <label className="field-label">Ismingiz</label>
+              <input
+                className="milk-input"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Ismingizni yozing"
+                required
+              />
+            </div>
+
+            <div className="field-block">
+              <label className="field-label">Telefon raqamingiz</label>
+              <input
+                className="milk-input"
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="+998 90 123 45 67"
+                required
+              />
+            </div>
+
+            <div className="field-block">
+              <label className="field-label">Sana</label>
+              <div className="slot-wrap">
+                {days.map((d) => (
+                  <button
+                    type="button"
+                    key={d.value}
+                    className={`slot-btn ${date === d.value ? "active" : ""}`}
+                    onClick={() => {
+                      hapticLight();
+                      setDate(d.value);
+                    }}
+                  >
+                    {d.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="field-block">
+              <label className="field-label">Bo'sh vaqtlar</label>
+              <div className="slot-wrap">
+                {TIME_SLOTS.map((t) => (
+                  <button
+                    type="button"
+                    key={t}
+                    className={`slot-btn ${time === t ? "active" : ""}`}
+                    onClick={() => {
+                      hapticLight();
+                      setTime(t);
+                    }}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="submit-editorial-btn"
+              disabled={submitting}
+            >
+              {submitting ? "Yuborilmoqda..." : "Bronni tasdiqlash"}
+              <ArrowRight size={17} />
+            </button>
+          </form>
+        )}
+      </section>
+
+      {/* SHEET 5: MENING BRONLARIM / PROFIL (DEEP OXBLOOD) */}
+      <section
+        id="profil"
+        className="sheet sheet-rounded sheet-oxblood-deep"
+        style={{ paddingBottom: 42 }}
+      >
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "flex-end",
+            marginBottom: 16,
+          }}
+        >
+          <div>
+            <span className="kicker">04 · PROFIL</span>
+            <h2 className="section-title" style={{ marginBottom: 0 }}>
+              Mening <span className="serif-italic">bronlarim</span>
+            </h2>
+          </div>
+          <button
+            type="button"
+            className="select-btn"
+            onClick={() => {
+              hapticLight();
+              loadBookings();
+            }}
+          >
+            Yangilash
+          </button>
+        </div>
+
+        {bookings.length === 0 ? (
+          <div className="history-card" style={{ opacity: 0.78, fontSize: 13.5 }}>
+            Hozircha bronlar tarixi mavjud emas.
+          </div>
+        ) : (
+          bookings.map((b) => {
+            const isCancelled = b.status === "Bekor qilindi";
+            return (
+              <div key={b.id} className="history-card">
                 <div
                   style={{
                     display: "flex",
-                    alignItems: "baseline",
-                    gap: 12,
-                    marginBottom: 14,
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    marginBottom: 8,
                   }}
                 >
-                  <span className="price-gold-luxury" style={{ fontSize: 20 }}>
-                    {formatSum(sheetService.newPrice)}
+                  <span className="mono" style={{ fontSize: 11.5 }}>
+                    #{String(b.id).padStart(4, "0")} · {b.barber}
                   </span>
-                  {sheetService.oldPrice && (
-                    <span className="price-old-luxury" style={{ fontSize: 13 }}>
-                      {formatSum(sheetService.oldPrice)}
-                    </span>
-                  )}
+                  <span
+                    className={`status-tag ${isCancelled ? "muted" : "foam"}`}
+                  >
+                    {b.status}
+                  </span>
                 </div>
-
-                <p
+                <div
+                  className="mono"
+                  style={{ fontSize: 11, opacity: 0.75, marginBottom: 8 }}
+                >
+                  {b.date} · {b.time}
+                </div>
+                <div style={{ fontSize: 13.5, marginBottom: 10 }}>
+                  {Array.isArray(b.items) &&
+                    b.items.map((it, idx) => (
+                      <div key={idx}>
+                        • {it.name} {it.qty > 1 ? `×${it.qty}` : ""}
+                      </div>
+                    ))}
+                </div>
+                <div
                   style={{
-                    fontSize: 14,
-                    lineHeight: 1.6,
-                    color: "var(--muted)",
-                    margin: 0,
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    paddingTop: 10,
+                    borderTop: "1px dashed var(--oxblood-stitch)",
                   }}
                 >
-                  {sheetService.description}
-                </p>
-
-                {Array.isArray(sheetService.features) &&
-                  sheetService.features.length > 0 && (
-                    <div style={{ marginTop: 20 }}>
-                      <div className="club-kicker">MAROSIM BOSQICHLARI</div>
-                      <ul className="diamond-list">
-                        {sheetService.features.map((feat, idx) => (
-                          <li key={idx}>
-                            <span className="diamond-mark">◆</span>
-                            <span>{feat}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
+                  <span className="mono" style={{ fontSize: 12.5, fontWeight: 700 }}>
+                    {formatSum(b.totalAmount)}
+                  </span>
+                  <button
+                    type="button"
+                    className="select-btn"
+                    onClick={() => handleRepeatBooking(b)}
+                  >
+                    <RotateCcw size={12} /> Takrorlash
+                  </button>
+                </div>
               </div>
-            </div>
-
-            <div className="sheet-sticky">
-              <button
-                className="gold-btn"
-                onClick={() => {
-                  addToCart(sheetService);
-                  setSheetService(null);
-                }}
-              >
-                TANLASH — {formatSum(sheetService.newPrice)}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Floating Glassmorphism Dock */}
-      <nav className="floating-dock">
-        <button
-          className={`dock-btn ${tab === "home" ? "active" : ""}`}
-          onClick={() => switchTab("home")}
-        >
-          <Home size={19} strokeWidth={1.6} />
-          <span>Klub</span>
-        </button>
-        <button
-          className={`dock-btn ${tab === "catalog" ? "active" : ""}`}
-          onClick={() => switchTab("catalog")}
-        >
-          <Compass size={19} strokeWidth={1.6} />
-          <span>Menyu</span>
-        </button>
-        <button
-          className={`dock-btn ${tab === "cart" ? "active" : ""}`}
-          onClick={() => switchTab("cart")}
-        >
-          <ShoppingBag size={19} strokeWidth={1.6} />
-          {cartCount > 0 && <span className="dock-badge">{cartCount}</span>}
-          <span>Bron</span>
-        </button>
-        <button
-          className={`dock-btn ${tab === "profile" ? "active" : ""}`}
-          onClick={() => switchTab("profile")}
-        >
-          <User size={19} strokeWidth={1.6} />
-          <span>Pass</span>
-        </button>
-      </nav>
+            );
+          })
+        )}
+      </section>
     </div>
   );
 }

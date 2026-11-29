@@ -48,11 +48,14 @@ model Category {
 }
 
 model Barber {
-  id        Int     @id @default(autoincrement())
-  name      String  @unique
-  specialty String  @default("Senior Barber")
-  phone     String  @default("")
-  isActive  Boolean @default(true)
+  id         Int     @id @default(autoincrement())
+  name       String  @unique
+  specialty  String  @default("Senior Barber")
+  experience String  @default("5 yil tajriba")
+  quote      String  @default("Aniqlik va sukunat — haqiqiy uslubning asosi.")
+  imageUrl   String  @default("https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=600&q=80")
+  phone      String  @default("")
+  isActive   Boolean @default(true)
 }
 
 model ShopSetting {

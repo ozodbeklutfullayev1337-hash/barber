@@ -14,6 +14,17 @@ const emptyForm = {
   features: "",
 };
 
+function Thumb({ src, alt }) {
+  const [failed, setFailed] = useState(!src);
+  return (
+    <div className={`duotone-thumb ${failed ? "is-fallback" : ""}`}>
+      {src && !failed && (
+        <img src={src} alt={alt} onError={() => setFailed(true)} />
+      )}
+    </div>
+  );
+}
+
 export default function ServicesPage({ services, categories, onReload }) {
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
@@ -56,19 +67,17 @@ export default function ServicesPage({ services, categories, onReload }) {
     }
   };
 
-  const handleEdit = (service) => {
-    setEditingId(service.id);
+  const handleEdit = (s) => {
+    setEditingId(s.id);
     setForm({
-      name: service.name || "",
-      category: service.category || "Soch",
-      oldPrice: service.oldPrice ?? "",
-      newPrice: service.newPrice ?? "",
-      duration: service.duration || "45 daqiqa",
-      imageUrl: service.imageUrl || "",
-      description: service.description || "",
-      features: Array.isArray(service.features)
-        ? service.features.join("\n")
-        : "",
+      name: s.name || "",
+      category: s.category || "Soch",
+      oldPrice: s.oldPrice ?? "",
+      newPrice: s.newPrice ?? "",
+      duration: s.duration || "45 daqiqa",
+      imageUrl: s.imageUrl || "",
+      description: s.description || "",
+      features: Array.isArray(s.features) ? s.features.join("\n") : "",
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -85,53 +94,52 @@ export default function ServicesPage({ services, categories, onReload }) {
       : ["Soch", "Soqol", "Kombo"];
 
   return (
-    <div>
-      <div className="top-bar">
+    <div className="container-max">
+      <div className="page-header">
         <div>
           <h1 className="page-h1">
-            Xizmatlar <em>Katalogi</em>
+            Xizmatlar <span className="serif-italic">CRUD</span>
           </h1>
-          <p className="page-sub">
-            Menyudagi xizmatlar, narxlar va marosim tafsilotlarini boshqarish
+          <p className="page-desc">
+            Yangi xizmat qo'shish, tahrirlash va o'chirish
           </p>
         </div>
       </div>
 
-      {/* Dark Glass Form */}
-      <div className="glass-card" style={{ marginBottom: 22 }}>
-        <div className="card-header">
-          <h2 className="card-title">
+      {/* Oxblood Form Sheet */}
+      <div className="sheet-card-oxblood" style={{ marginBottom: 22 }}>
+        <div className="panel-head">
+          <h2 className="panel-title">
             {editingId ? "Xizmatni tahrirlash" : "Yangi xizmat qo'shish"}
           </h2>
           {editingId && (
             <button
-              className="btn-subtle"
+              className="btn-outline-milk"
               onClick={() => {
                 setEditingId(null);
                 setForm(emptyForm);
               }}
             >
-              <X size={14} />
-              Bekor qilish
+              <X size={13} /> Bekor qilish
             </button>
           )}
         </div>
-        <form className="card-body" onSubmit={handleSubmit}>
+        <form className="panel-body" onSubmit={handleSubmit}>
           <div className="form-grid-3">
             <div className="field">
               <label>Xizmat nomi</label>
               <input
-                className="luxury-input"
+                className="ed-input"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                placeholder="Masalan: Skin Fade"
+                placeholder="Skin Fade"
                 required
               />
             </div>
             <div className="field">
               <label>Kategoriya</label>
               <select
-                className="luxury-select"
+                className="ed-select"
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
               >
@@ -145,7 +153,7 @@ export default function ServicesPage({ services, categories, onReload }) {
             <div className="field">
               <label>Davomiyligi</label>
               <input
-                className="luxury-input"
+                className="ed-input"
                 value={form.duration}
                 onChange={(e) => setForm({ ...form, duration: e.target.value })}
                 placeholder="45 daqiqa"
@@ -159,7 +167,7 @@ export default function ServicesPage({ services, categories, onReload }) {
               <label>Eski narx (ixtiyoriy)</label>
               <input
                 type="number"
-                className="luxury-input"
+                className="ed-input"
                 value={form.oldPrice}
                 onChange={(e) => setForm({ ...form, oldPrice: e.target.value })}
                 placeholder="120000"
@@ -169,7 +177,7 @@ export default function ServicesPage({ services, categories, onReload }) {
               <label>Yangi narx (so'm)</label>
               <input
                 type="number"
-                className="luxury-input"
+                className="ed-input"
                 value={form.newPrice}
                 onChange={(e) => setForm({ ...form, newPrice: e.target.value })}
                 placeholder="90000"
@@ -179,7 +187,7 @@ export default function ServicesPage({ services, categories, onReload }) {
             <div className="field">
               <label>Rasm URL</label>
               <input
-                className="luxury-input"
+                className="ed-input"
                 value={form.imageUrl}
                 onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
                 placeholder="https://images.unsplash.com/..."
@@ -192,27 +200,27 @@ export default function ServicesPage({ services, categories, onReload }) {
               <label>Ta'rif</label>
               <textarea
                 rows={2}
-                className="luxury-textarea"
+                className="ed-textarea"
                 value={form.description}
                 onChange={(e) =>
                   setForm({ ...form, description: e.target.value })
                 }
-                placeholder="Xizmat haqida qisqacha ma'lumot..."
+                placeholder="Qisqacha ta'rif..."
               />
             </div>
             <div className="field">
-              <label>Marosim bosqichlari (har bir band yangi qatordan)</label>
+              <label>Tarkibi (har bir band yangi qatorda)</label>
               <textarea
                 rows={2}
-                className="luxury-textarea"
+                className="ed-textarea"
                 value={form.features}
                 onChange={(e) => setForm({ ...form, features: e.target.value })}
-                placeholder={"Bosh yuvish\nZamonaviy turmak\nUkladka"}
+                placeholder={"Bosh yuvish\nUkladka"}
               />
             </div>
           </div>
 
-          <button type="submit" className="btn-gold-solid" disabled={saving}>
+          <button type="submit" className="btn-foam" disabled={saving}>
             <Plus size={15} />
             {saving
               ? "Saqlanmoqda..."
@@ -223,18 +231,17 @@ export default function ServicesPage({ services, categories, onReload }) {
         </form>
       </div>
 
-      {/* Luxury Table with Preview */}
-      <div className="glass-card">
-        <div className="card-header">
-          <h2 className="card-title">Mavjud xizmatlar ({services.length})</h2>
-          <span className="card-kicker">EDITORIAL MENU REGISTRY</span>
+      {/* Milk Table Sheet */}
+      <div className="sheet-card-milk">
+        <div className="panel-head">
+          <h2 className="panel-title">Mavjud xizmatlar ({services.length})</h2>
         </div>
-        <div className="table-scroll">
+        <div className="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Preview</th>
-                <th>Xizmat nomi</th>
+                <th>Rasm</th>
+                <th>Nomi</th>
                 <th>Kategoriya</th>
                 <th>Davomiyligi</th>
                 <th>Eski narx</th>
@@ -246,15 +253,15 @@ export default function ServicesPage({ services, categories, onReload }) {
               {services.map((s) => (
                 <tr key={s.id}>
                   <td>
-                    <img className="thumb-img" src={s.imageUrl} alt={s.name} />
+                    <Thumb src={s.imageUrl} alt={s.name} />
                   </td>
                   <td>
-                    <div style={{ fontWeight: 600 }}>{s.name}</div>
+                    <div style={{ fontWeight: 700 }}>{s.name}</div>
                     <div
                       style={{
                         fontSize: 12,
-                        color: "var(--muted)",
-                        maxWidth: 280,
+                        opacity: 0.65,
+                        maxWidth: 260,
                         whiteSpace: "nowrap",
                         overflow: "hidden",
                         textOverflow: "ellipsis",
@@ -264,41 +271,37 @@ export default function ServicesPage({ services, categories, onReload }) {
                     </div>
                   </td>
                   <td>
-                    <span className="service-chip">{s.category}</span>
+                    <span className="item-tag">{s.category}</span>
                   </td>
-                  <td className="mono-num" style={{ fontSize: 12 }}>
+                  <td className="mono" style={{ fontSize: 12 }}>
                     {s.duration}
                   </td>
                   <td
-                    className="mono-num"
+                    className="mono"
                     style={{
                       fontSize: 12,
-                      color: "var(--muted)",
+                      opacity: 0.6,
                       textDecoration: s.oldPrice ? "line-through" : "none",
                     }}
                   >
                     {s.oldPrice ? formatSum(s.oldPrice) : "—"}
                   </td>
-                  <td
-                    className="mono-num"
-                    style={{ fontWeight: 700, color: "var(--gold)" }}
-                  >
+                  <td className="mono" style={{ fontWeight: 700 }}>
                     {formatSum(s.newPrice)}
                   </td>
                   <td>
-                    <div style={{ display: "flex", gap: 8 }}>
+                    <div style={{ display: "flex", gap: 6 }}>
                       <button
-                        className="btn-subtle"
+                        className="btn-outline-ink"
                         onClick={() => handleEdit(s)}
                       >
-                        <Pencil size={13} />
-                        Tahrirlash
+                        <Pencil size={12} /> Tahrirlash
                       </button>
                       <button
-                        className="btn-oxblood"
+                        className="btn-danger-oxblood"
                         onClick={() => handleDelete(s.id)}
                       >
-                        <Trash2 size={13} />
+                        <Trash2 size={12} />
                       </button>
                     </div>
                   </td>

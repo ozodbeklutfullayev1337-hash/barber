@@ -22,46 +22,46 @@ export default function BookingsPage({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return bookings.filter((b) => {
-      const matchesStatus = filter === "Barchasi" || b.status === filter;
-      const matchesQuery =
+      const okStatus = filter === "Barchasi" || b.status === filter;
+      const okQuery =
         !q ||
         b.user?.name?.toLowerCase().includes(q) ||
         b.user?.phone?.toLowerCase().includes(q) ||
         b.barber?.toLowerCase().includes(q);
-      return matchesStatus && matchesQuery;
+      return okStatus && okQuery;
     });
   }, [bookings, filter, query]);
 
   return (
-    <div>
-      <div className="top-bar">
+    <div className="container-max">
+      <div className="page-header">
         <div>
           <h1 className="page-h1">
-            Concierge <em>Desk</em>
+            Bronlar <span className="serif-italic">ro'yxati</span>
           </h1>
-          <p className="page-sub">
-            Barcha tushgan bronlar · 1 klikda holatni o'zgartirish va nazorat
+          <p className="page-desc">
+            Barcha buyurtmalar · Har 5 soniyada avtomatik yangilanadi
           </p>
         </div>
 
-        <div className="top-actions">
-          <div className="search-wrap">
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <div className="search-box">
             <Search size={14} />
             <input
-              className="search-input"
+              className="ed-input"
+              style={{ paddingLeft: 36, width: 230, height: 40 }}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Mijoz ismi yoki telefon..."
+              placeholder="Mijoz, telefon, usta..."
             />
           </div>
-          <button className="btn-gold-outline" onClick={onRefresh}>
-            <RefreshCw size={14} />
-            Yangilash
+          <button className="btn-ink" onClick={onRefresh}>
+            <RefreshCw size={13} /> Yangilash
           </button>
         </div>
       </div>
 
-      <div className="pill-row" style={{ marginBottom: 18 }}>
+      <div className="filter-row">
         {["Barchasi", ...STATUS_OPTIONS].map((st) => (
           <button
             key={st}
@@ -73,16 +73,16 @@ export default function BookingsPage({
         ))}
       </div>
 
-      <div className="glass-card">
-        <div className="table-scroll">
+      <div className="sheet-card-milk">
+        <div className="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>ID</th>
-                <th>Mijoz &amp; Aloqa</th>
-                <th>Tanlangan xizmatlar</th>
+                <th>Mijoz &amp; Telefon</th>
+                <th>Xizmatlar</th>
                 <th>Usta</th>
-                <th>Sana va vaqt</th>
+                <th>Sana / Vaqt</th>
                 <th>Summa</th>
                 <th>Holat</th>
                 <th>O'chirish</th>
@@ -91,15 +91,8 @@ export default function BookingsPage({
             <tbody>
               {filtered.length === 0 ? (
                 <tr>
-                  <td
-                    colSpan={8}
-                    style={{
-                      textAlign: "center",
-                      padding: 44,
-                      color: "var(--muted)",
-                    }}
-                  >
-                    Tanlangan filtr bo'yicha bronlar topilmadi.
+                  <td colSpan={8} style={{ textAlign: "center", padding: 38 }}>
+                    Ushbu filtr bo'yicha bronlar topilmadi.
                   </td>
                 </tr>
               ) : (
@@ -109,42 +102,36 @@ export default function BookingsPage({
                     b.status === "Bekor qilindi" ? "Bekor" : b.status;
                   return (
                     <tr key={b.id}>
-                      <td className="mono-num" style={{ color: "var(--gold)" }}>
+                      <td className="mono" style={{ fontWeight: 700 }}>
                         #{String(b.id).padStart(4, "0")}
                       </td>
                       <td>
-                        <div style={{ fontWeight: 600 }}>
+                        <div style={{ fontWeight: 700 }}>
                           {b.user?.name || "Noma'lum"}
                         </div>
-                        <div
-                          className="mono-num"
-                          style={{ fontSize: 11.5, color: "var(--muted)" }}
-                        >
+                        <div className="mono" style={{ fontSize: 11.5, opacity: 0.7 }}>
                           {b.user?.phone || "—"}
                         </div>
                       </td>
                       <td>
                         {items.map((it, idx) => (
-                          <span key={idx} className="service-chip">
+                          <span key={idx} className="item-tag">
                             {it.name}
                             {it.qty > 1 ? ` ×${it.qty}` : ""}
                           </span>
                         ))}
                       </td>
                       <td style={{ fontWeight: 600 }}>{b.barber}</td>
-                      <td className="mono-num" style={{ fontSize: 12 }}>
+                      <td className="mono" style={{ fontSize: 12 }}>
                         <div>{b.date}</div>
-                        <div style={{ color: "var(--muted)" }}>{b.time}</div>
+                        <div style={{ opacity: 0.65 }}>{b.time}</div>
                       </td>
-                      <td
-                        className="mono-num"
-                        style={{ fontWeight: 700, color: "var(--gold-light)" }}
-                      >
+                      <td className="mono" style={{ fontWeight: 700 }}>
                         {formatSum(b.totalAmount)}
                       </td>
                       <td>
                         <select
-                          className={`status-pill-select status-${statusClass}`}
+                          className={`status-select status-${statusClass}`}
                           value={b.status}
                           onChange={(e) => onStatusChange(b.id, e.target.value)}
                         >
@@ -157,11 +144,11 @@ export default function BookingsPage({
                       </td>
                       <td>
                         <button
-                          className="btn-oxblood"
+                          className="btn-danger-oxblood"
                           onClick={() => onDeleteBooking(b.id)}
-                          title="Bronni o'chirish"
+                          title="O'chirish"
                         >
-                          <Trash2 size={14} />
+                          <Trash2 size={13} />
                         </button>
                       </td>
                     </tr>

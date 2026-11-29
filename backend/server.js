@@ -376,6 +376,33 @@ app.delete("/api/categories/:id", async (req, res) => {
 });
 
 // BARBERS CRUD + STATS
+const BARBER_FALLBACK_PROFILES = {
+  Sardor: {
+    experience: "7 yil tajriba",
+    quote: "Har bir chiziq yuz tuzilishiga mos bo'lishi shart.",
+    imageUrl:
+      "https://images.unsplash.com/photo-1534030347209-467a5b0ad3e6?auto=format&fit=crop&w=600&q=80",
+  },
+  Jasur: {
+    experience: "6 yil tajriba",
+    quote: "Klassika hech qachon modadan qolmaydi.",
+    imageUrl:
+      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80",
+  },
+  Aziz: {
+    experience: "5 yil tajriba",
+    quote: "Ustara va issiq sochiq — kunning eng sokin marosimi.",
+    imageUrl:
+      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=600&q=80",
+  },
+  Bekzod: {
+    experience: "8 yil tajriba",
+    quote: "Mukammallik mayda detallardan boshlanadi.",
+    imageUrl:
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80",
+  },
+};
+
 app.get("/api/barbers", async (_req, res) => {
   try {
     const [barbers, bookings] = await Promise.all([
@@ -391,8 +418,24 @@ app.get("/api/barbers", async (_req, res) => {
       const totalRevenue = barberBookings
         .filter((b) => b.status !== "Bekor qilindi")
         .reduce((sum, b) => sum + Number(b.totalAmount || 0), 0);
+      const fallback = BARBER_FALLBACK_PROFILES[barber.name];
+      const defaultImg =
+        "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=600&q=80";
       return {
         ...barber,
+        experience:
+          barber.experience && barber.experience !== "5 yil tajriba"
+            ? barber.experience
+            : fallback?.experience || barber.experience || "5 yil tajriba",
+        quote:
+          barber.quote &&
+          barber.quote !== "Aniqlik va sukunat — haqiqiy uslubning asosi."
+            ? barber.quote
+            : fallback?.quote || barber.quote,
+        imageUrl:
+          barber.imageUrl && barber.imageUrl !== defaultImg
+            ? barber.imageUrl
+            : fallback?.imageUrl || barber.imageUrl || defaultImg,
         totalBookings: barberBookings.length,
         completedCount,
         totalRevenue,
@@ -408,7 +451,8 @@ app.get("/api/barbers", async (_req, res) => {
 
 app.post("/api/barbers", async (req, res) => {
   try {
-    const { name, specialty, phone, isActive } = req.body;
+    const { name, specialty, experience, quote, imageUrl, phone, isActive } =
+      req.body;
     if (!name?.trim()) {
       return res.status(400).json({ error: "Usta ismi majburiy" });
     }
@@ -416,6 +460,13 @@ app.post("/api/barbers", async (req, res) => {
       data: {
         name: name.trim(),
         specialty: String(specialty || "Senior Barber").trim(),
+        experience: String(experience || "5 yil tajriba").trim(),
+        quote: String(
+          quote || "Aniqlik va sukunat — haqiqiy uslubning asosi."
+        ).trim(),
+        imageUrl:
+          String(imageUrl || "").trim() ||
+          "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=600&q=80",
         phone: String(phone || "").trim(),
         isActive: isActive !== undefined ? Boolean(isActive) : true,
       },
@@ -430,12 +481,20 @@ app.post("/api/barbers", async (req, res) => {
 app.put("/api/barbers/:id", async (req, res) => {
   try {
     const id = Number(req.params.id);
-    const { name, specialty, phone, isActive } = req.body;
+    const { name, specialty, experience, quote, imageUrl, phone, isActive } =
+      req.body;
     const updated = await prisma.barber.update({
       where: { id },
       data: {
         name: String(name || "").trim(),
         specialty: String(specialty || "Senior Barber").trim(),
+        experience: String(experience || "5 yil tajriba").trim(),
+        quote: String(
+          quote || "Aniqlik va sukunat — haqiqiy uslubning asosi."
+        ).trim(),
+        imageUrl:
+          String(imageUrl || "").trim() ||
+          "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=600&q=80",
         phone: String(phone || "").trim(),
         isActive: isActive !== undefined ? Boolean(isActive) : true,
       },

@@ -1,4 +1,3 @@
-import { useMemo, useState } from "react";
 import {
   Area,
   AreaChart,
@@ -10,37 +9,11 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import {
-  Calendar,
-  CalendarCheck,
-  CheckCircle2,
-  Clock3,
-  Crown,
-  Download,
-  Receipt,
-  Search,
-  Sparkles,
-  TrendingUp,
-  Wallet,
-} from "lucide-react";
-
-const STATUS_OPTIONS = [
-  "Kutilmoqda",
-  "Tasdiqlandi",
-  "Yakunlandi",
-  "Bekor qilindi",
-];
+import { Download } from "lucide-react";
 
 const formatSum = (n) => `${Number(n || 0).toLocaleString("ru-RU")} so'm`;
 
-export default function DashboardPage({
-  analytics,
-  bookings,
-  onStatusChange,
-  onOpenBookings,
-}) {
-  const [search, setSearch] = useState("");
-
+export default function DashboardPage({ analytics, bookings, users }) {
   const kpis = analytics?.kpis || {
     todayRevenue: 0,
     totalRevenue: 0,
@@ -55,34 +28,11 @@ export default function DashboardPage({
   const dailyRevenue = analytics?.dailyRevenue || [];
   const topServices = analytics?.topServices || [];
 
-  const todayLabel = useMemo(() => {
-    const d = new Date();
-    return d.toLocaleDateString("uz-UZ", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    });
-  }, []);
-
-  const recentBookings = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    const list = q
-      ? bookings.filter(
-          (b) =>
-            b.user?.name?.toLowerCase().includes(q) ||
-            b.user?.phone?.toLowerCase().includes(q) ||
-            b.barber?.toLowerCase().includes(q)
-        )
-      : bookings;
-    return list.slice(0, 6);
-  }, [bookings, search]);
-
   const handleDownloadCsv = () => {
     const headers = [
       "ID",
       "Mijoz",
       "Telefon",
-      "Telegram ID",
       "Xizmatlar",
       "Usta",
       "Sana",
@@ -91,7 +41,7 @@ export default function DashboardPage({
       "Holat",
     ];
     const rows = bookings.map((b) => {
-      const servicesText = Array.isArray(b.items)
+      const itemsText = Array.isArray(b.items)
         ? b.items
             .map((i) => `${i.name}${i.qty > 1 ? ` x${i.qty}` : ""}`)
             .join(" | ")
@@ -100,8 +50,7 @@ export default function DashboardPage({
         b.id,
         b.user?.name || "Noma'lum",
         b.user?.phone || "",
-        b.user?.telegramId || "",
-        servicesText,
+        itemsText,
         b.barber,
         b.date,
         b.time,
@@ -117,271 +66,136 @@ export default function DashboardPage({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `barber-co-atelier-${new Date().toISOString().split("T")[0]}.csv`;
+    a.download = `barber-co-statistika-${new Date().toISOString().split("T")[0]}.csv`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
   };
 
-  const kpiCards = [
-    {
-      label: "Bugungi tushum",
-      value: formatSum(kpis.todayRevenue),
-      trend: "Bugungi faol navbatlar",
-      icon: Wallet,
-      tint: "rgba(212, 175, 55, 0.14)",
-      color: "#D4AF37",
-    },
-    {
-      label: "Umumiy daromad",
-      value: formatSum(kpis.totalRevenue),
-      trend: "Jami sof tushum",
-      icon: TrendingUp,
-      tint: "rgba(52, 211, 153, 0.12)",
-      color: "#34D399",
-    },
-    {
-      label: "Jami bronlar",
-      value: `${kpis.totalBookings} ta`,
-      trend: "Barcha qaydlar",
-      icon: CalendarCheck,
-      tint: "rgba(92, 22, 29, 0.4)",
-      color: "#ECD179",
-    },
-    {
-      label: "O'rtacha chek",
-      value: formatSum(kpis.avgCheck),
-      trend: "1 ta tashrif qiymati",
-      icon: Receipt,
-      tint: "rgba(212, 175, 55, 0.12)",
-      color: "#D4AF37",
-    },
-    {
-      label: "Kutilayotgan bronlar",
-      value: `${kpis.pendingCount} ta`,
-      trend: "Concierge tasdiqi kutilmoqda",
-      icon: Clock3,
-      tint: "rgba(212, 175, 55, 0.14)",
-      color: "#ECD179",
-    },
-    {
-      label: "Tasdiqlangan",
-      value: `${kpis.confirmedCount} ta`,
-      trend: "Jarayondagi mijozlar",
-      icon: Sparkles,
-      tint: "rgba(92, 22, 29, 0.38)",
-      color: "#D4AF37",
-    },
-    {
-      label: "Yakunlangan",
-      value: `${kpis.completedCount} ta`,
-      trend: "Muvaffaqiyatli marosimlar",
-      icon: CheckCircle2,
-      tint: "rgba(52, 211, 153, 0.12)",
-      color: "#34D399",
-    },
-    {
-      label: "VIP Mijozlar soni",
-      value: `${kpis.usersCount} nafar`,
-      trend: "Klub reyestridagi a'zolar",
-      icon: Crown,
-      tint: "rgba(212, 175, 55, 0.14)",
-      color: "#D4AF37",
-    },
+  const tiles = [
+    { label: "Bugungi tushum", value: formatSum(kpis.todayRevenue), tone: "milk" },
+    { label: "Umumiy daromad", value: formatSum(kpis.totalRevenue), tone: "oxblood" },
+    { label: "Jami bronlar", value: `${kpis.totalBookings} ta`, tone: "ink" },
+    { label: "O'rtacha chek", value: formatSum(kpis.avgCheck), tone: "milk" },
+    { label: "Kutilmoqda", value: `${kpis.pendingCount} ta`, tone: "oxblood" },
+    { label: "Tasdiqlandi", value: `${kpis.confirmedCount} ta`, tone: "ink" },
+    { label: "Yakunlandi", value: `${kpis.completedCount} ta`, tone: "milk" },
+    { label: "Mijozlar soni", value: `${kpis.usersCount} nafar`, tone: "oxblood" },
   ];
 
   return (
-    <div>
-      <div className="top-bar">
+    <div className="container-max">
+      <div className="page-header">
         <div>
           <h1 className="page-h1">
-            Biznes <em>Ko'rsatkichlari</em>
+            Statistika <span className="serif-italic">va daromad</span>
           </h1>
-          <p className="page-sub">
-            Private Men's Club Command Center · Real vaqtdagi PostgreSQL tahlili
+          <p className="page-desc">
+            Real vaqt rejimida PostgreSQL ma'lumotlari asosida biznes tahlili
           </p>
         </div>
 
-        <div className="top-actions">
-          <div className="search-wrap">
-            <Search size={14} />
-            <input
-              className="search-input"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Bron yoki usta qidirish..."
-            />
-          </div>
-          <div className="date-chip">
-            <Calendar size={13} color="#D4AF37" />
-            <span>{todayLabel}</span>
-          </div>
-          <button className="btn-gold-outline" onClick={handleDownloadCsv}>
-            <Download size={14} />
-            CSV Hisobot yuklash
-          </button>
-        </div>
+        <button className="btn-ink" onClick={handleDownloadCsv}>
+          <Download size={14} /> CSV Hisobot yuklash
+        </button>
       </div>
 
-      {/* 8 Premium KPI Cards */}
       <div className="kpi-grid">
-        {kpiCards.map((c, idx) => {
-          const Icon = c.icon;
-          return (
-            <div key={idx} className="glass-card interactive kpi-box">
-              <div className="kpi-head">
-                <span className="kpi-label">{c.label}</span>
-                <div
-                  className="kpi-icon-box"
-                  style={{ background: c.tint, color: c.color }}
-                >
-                  <Icon size={16} strokeWidth={1.6} />
-                </div>
-              </div>
-              <div>
-                <div className="kpi-val">{c.value}</div>
-                <div className="kpi-trend">{c.trend}</div>
-              </div>
-            </div>
-          );
-        })}
+        {tiles.map((t, idx) => (
+          <div key={idx} className={`kpi-tile ${t.tone}`}>
+            <span className="kpi-label">{t.label}</span>
+            <span
+              className="kpi-value"
+              style={
+                t.tone === "ink" && idx === 5
+                  ? { color: "var(--foam)" }
+                  : undefined
+              }
+            >
+              {t.value}
+            </span>
+          </div>
+        ))}
       </div>
 
-      {/* 2 Luxury Charts (65% / 35%) */}
-      <div className="charts-row">
-        <div className="glass-card">
-          <div className="card-header">
-            <h2 className="card-title">So'nggi 7 kunlik daromad dinamikasi</h2>
-            <span className="card-kicker">REVENUE CURVE · SO'M</span>
+      <div className="charts-grid" style={{ marginBottom: 22 }}>
+        <div className="sheet-card-ink">
+          <div className="panel-head">
+            <h2 className="panel-title">So'nggi 7 kunlik daromad</h2>
+            <span className="mono" style={{ fontSize: 11, color: "var(--foam)" }}>
+              SO'M
+            </span>
           </div>
-          <div className="card-body" style={{ height: 310 }}>
+          <div className="panel-body" style={{ height: 290 }}>
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart
-                data={dailyRevenue}
-                margin={{ top: 10, right: 12, left: 0, bottom: 0 }}
-              >
+              <AreaChart data={dailyRevenue}>
                 <defs>
-                  <linearGradient id="atelierGoldGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#D4AF37" stopOpacity={0.38} />
-                    <stop offset="95%" stopColor="#D4AF37" stopOpacity={0.01} />
+                  <linearGradient id="foamGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#5CFFC4" stopOpacity={0.42} />
+                    <stop offset="95%" stopColor="#5CFFC4" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid
-                  stroke="rgba(212, 175, 55, 0.08)"
-                  strokeDasharray="3 3"
-                  vertical={false}
-                />
-                <XAxis
-                  dataKey="label"
-                  stroke="#8E867A"
-                  fontSize={11}
-                  tickLine={false}
-                  axisLine={false}
-                />
+                <CartesianGrid stroke="rgba(244,239,228,0.1)" strokeDasharray="3 3" vertical={false} />
+                <XAxis dataKey="label" stroke="#F4EFE4" fontSize={11} tickLine={false} axisLine={false} />
                 <YAxis
-                  stroke="#8E867A"
+                  stroke="#F4EFE4"
                   fontSize={11}
                   tickLine={false}
                   axisLine={false}
-                  tickFormatter={(v) =>
-                    v >= 1000 ? `${Math.round(v / 1000)}k` : v
-                  }
+                  tickFormatter={(v) => (v >= 1000 ? `${Math.round(v / 1000)}k` : v)}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "rgba(14, 14, 17, 0.94)",
-                    backdropFilter: "blur(16px)",
-                    border: "1px solid rgba(212, 175, 55, 0.35)",
+                    backgroundColor: "#140A0B",
+                    border: "1px solid #7A2A2F",
                     borderRadius: 12,
-                    color: "#F3EFE6",
-                    fontSize: 12.5,
+                    color: "#F4EFE4",
+                    fontSize: 12,
                   }}
-                  formatter={(value) => [formatSum(value), "Daromad"]}
+                  formatter={(v) => [formatSum(v), "Daromad"]}
                 />
                 <Area
                   type="monotone"
                   dataKey="revenue"
-                  stroke="#D4AF37"
-                  strokeWidth={2.4}
-                  fill="url(#atelierGoldGrad)"
+                  stroke="#5CFFC4"
+                  strokeWidth={2.5}
+                  fill="url(#foamGrad)"
                 />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="glass-card">
-          <div className="card-header">
-            <h2 className="card-title">Top Xizmatlar</h2>
-            <span className="card-kicker">OXBLOOD · GOLD</span>
+        <div className="sheet-card-oxblood">
+          <div className="panel-head">
+            <h2 className="panel-title">Ommabop xizmatlar</h2>
+            <span className="mono" style={{ fontSize: 11, color: "var(--foam)" }}>
+              SONI
+            </span>
           </div>
-          <div className="card-body" style={{ height: 310 }}>
+          <div className="panel-body" style={{ height: 290 }}>
             {topServices.length === 0 ? (
-              <div
-                style={{
-                  height: "100%",
-                  display: "grid",
-                  placeItems: "center",
-                  color: "var(--muted)",
-                  fontSize: 13,
-                  textAlign: "center",
-                }}
-              >
-                Hozircha bron qilingan xizmatlar yo'q.
+              <div style={{ height: "100%", display: "grid", placeItems: "center", opacity: 0.7 }}>
+                Hozircha ma'lumot yo'q.
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={topServices}
-                  layout="vertical"
-                  margin={{ top: 4, right: 18, left: 6, bottom: 4 }}
-                >
-                  <defs>
-                    <linearGradient id="oxbloodToGold" x1="0" y1="0" x2="1" y2="0">
-                      <stop offset="0%" stopColor="#5C161D" />
-                      <stop offset="100%" stopColor="#D4AF37" />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid
-                    stroke="rgba(212, 175, 55, 0.08)"
-                    strokeDasharray="3 3"
-                    horizontal={false}
-                  />
-                  <XAxis
-                    type="number"
-                    allowDecimals={false}
-                    stroke="#8E867A"
-                    fontSize={11}
-                    tickLine={false}
-                    axisLine={false}
-                  />
-                  <YAxis
-                    type="category"
-                    dataKey="name"
-                    width={122}
-                    stroke="#F3EFE6"
-                    fontSize={11.5}
-                    tickLine={false}
-                    axisLine={false}
-                  />
+                <BarChart data={topServices} layout="vertical" margin={{ left: 6, right: 16 }}>
+                  <CartesianGrid stroke="rgba(244,239,228,0.1)" strokeDasharray="3 3" horizontal={false} />
+                  <XAxis type="number" allowDecimals={false} stroke="#F4EFE4" fontSize={11} tickLine={false} axisLine={false} />
+                  <YAxis type="category" dataKey="name" width={120} stroke="#F4EFE4" fontSize={11.5} tickLine={false} axisLine={false} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "rgba(14, 14, 17, 0.94)",
-                      backdropFilter: "blur(16px)",
-                      border: "1px solid rgba(212, 175, 55, 0.35)",
+                      backgroundColor: "#140A0B",
+                      border: "1px solid #7A2A2F",
                       borderRadius: 12,
-                      color: "#F3EFE6",
-                      fontSize: 12.5,
+                      color: "#F4EFE4",
+                      fontSize: 12,
                     }}
-                    formatter={(value) => [`${value} marta`, "Band qilingan"]}
+                    formatter={(v) => [`${v} marta`, "Band qilingan"]}
                   />
-                  <Bar
-                    dataKey="count"
-                    fill="url(#oxbloodToGold)"
-                    radius={[0, 8, 8, 0]}
-                    barSize={20}
-                  />
+                  <Bar dataKey="count" fill="#F4EFE4" radius={[0, 8, 8, 0]} barSize={20} />
                 </BarChart>
               </ResponsiveContainer>
             )}
@@ -389,91 +203,39 @@ export default function DashboardPage({
         </div>
       </div>
 
-      {/* Quick Recent Bookings */}
-      <div className="glass-card">
-        <div className="card-header">
-          <div>
-            <h2 className="card-title">Oxirgi tushgan bronlar</h2>
-            <span className="card-kicker">HAR 5 SONIYADA AVTOMATIK YANGILANADI</span>
-          </div>
-          <button className="btn-subtle" onClick={onOpenBookings}>
-            Concierge Desk →
-          </button>
+      {/* Mijozlar xulosasi */}
+      <div className="sheet-card-milk">
+        <div className="panel-head">
+          <h2 className="panel-title">Mijozlar bazasi ({users.length})</h2>
         </div>
-
-        <div className="table-scroll">
+        <div className="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>ID</th>
                 <th>Mijoz</th>
-                <th>Xizmatlar</th>
-                <th>Usta</th>
-                <th>Sana / Vaqt</th>
-                <th>Summa</th>
-                <th>Holat</th>
+                <th>Telefon</th>
+                <th>Telegram ID</th>
+                <th>Bronlar soni</th>
+                <th>Sarflagan summa</th>
               </tr>
             </thead>
             <tbody>
-              {recentBookings.length === 0 ? (
+              {users.length === 0 ? (
                 <tr>
-                  <td
-                    colSpan={7}
-                    style={{ textAlign: "center", padding: 34, color: "var(--muted)" }}
-                  >
-                    Oxirgi bronlar topilmadi.
+                  <td colSpan={5} style={{ textAlign: "center", padding: 30 }}>
+                    Mijozlar yo'q.
                   </td>
                 </tr>
               ) : (
-                recentBookings.map((b) => {
-                  const items = Array.isArray(b.items) ? b.items : [];
-                  const statusClass =
-                    b.status === "Bekor qilindi" ? "Bekor" : b.status;
-                  return (
-                    <tr key={b.id}>
-                      <td className="mono-num" style={{ color: "var(--gold)" }}>
-                        #{String(b.id).padStart(4, "0")}
-                      </td>
-                      <td>
-                        <div style={{ fontWeight: 600 }}>
-                          {b.user?.name || "Noma'lum"}
-                        </div>
-                        <div className="mono-num" style={{ fontSize: 11, color: "var(--muted)" }}>
-                          {b.user?.phone || "—"}
-                        </div>
-                      </td>
-                      <td>
-                        {items.map((it, i) => (
-                          <span key={i} className="service-chip">
-                            {it.name}
-                            {it.qty > 1 ? ` ×${it.qty}` : ""}
-                          </span>
-                        ))}
-                      </td>
-                      <td style={{ fontWeight: 600 }}>{b.barber}</td>
-                      <td className="mono-num" style={{ fontSize: 12 }}>
-                        <div>{b.date}</div>
-                        <div style={{ color: "var(--muted)" }}>{b.time}</div>
-                      </td>
-                      <td className="mono-num" style={{ fontWeight: 700, color: "var(--gold-light)" }}>
-                        {formatSum(b.totalAmount)}
-                      </td>
-                      <td>
-                        <select
-                          className={`status-pill-select status-${statusClass}`}
-                          value={b.status}
-                          onChange={(e) => onStatusChange(b.id, e.target.value)}
-                        >
-                          {STATUS_OPTIONS.map((opt) => (
-                            <option key={opt} value={opt}>
-                              {opt}
-                            </option>
-                          ))}
-                        </select>
-                      </td>
-                    </tr>
-                  );
-                })
+                users.map((u) => (
+                  <tr key={u.id}>
+                    <td style={{ fontWeight: 700 }}>{u.name}</td>
+                    <td className="mono" style={{ fontSize: 12 }}>{u.phone || "—"}</td>
+                    <td className="mono" style={{ fontSize: 11.5 }}>{u.telegramId}</td>
+                    <td className="mono">{u.bookingsCount} ta</td>
+                    <td className="mono" style={{ fontWeight: 700 }}>{formatSum(u.totalSpent)}</td>
+                  </tr>
+                ))
               )}
             </tbody>
           </table>

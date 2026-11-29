@@ -1,18 +1,39 @@
 import { useState } from "react";
-import { Pencil, Plus, Scissors, Trash2, X } from "lucide-react";
+import { Pencil, Plus, Trash2, X } from "lucide-react";
 
 const formatSum = (n) => `${Number(n || 0).toLocaleString("ru-RU")} so'm`;
 
+const emptyBarber = {
+  name: "",
+  specialty: "Senior Barber",
+  experience: "5 yil tajriba",
+  quote: "",
+  imageUrl: "",
+  phone: "",
+};
+
+function Portrait({ src, alt }) {
+  const [failed, setFailed] = useState(!src);
+  return (
+    <div
+      className={`duotone-thumb ${failed ? "is-fallback" : ""}`}
+      style={{ width: 52, height: 52, borderRadius: 14, flexShrink: 0 }}
+    >
+      {src && !failed && (
+        <img src={src} alt={alt} onError={() => setFailed(true)} />
+      )}
+    </div>
+  );
+}
+
 export default function BarbersPage({ barbers, onReload }) {
-  const [name, setName] = useState("");
-  const [specialty, setSpecialty] = useState("Master Barber");
-  const [phone, setPhone] = useState("");
+  const [form, setForm] = useState(emptyBarber);
   const [editingId, setEditingId] = useState(null);
   const [saving, setSaving] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!form.name.trim()) return;
     setSaving(true);
     try {
       const url = editingId ? `/api/barbers/${editingId}` : "/api/barbers";
@@ -20,12 +41,10 @@ export default function BarbersPage({ barbers, onReload }) {
       const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, specialty, phone, isActive: true }),
+        body: JSON.stringify({ ...form, isActive: true }),
       });
       if (res.ok) {
-        setName("");
-        setSpecialty("Master Barber");
-        setPhone("");
+        setForm(emptyBarber);
         setEditingId(null);
         await onReload();
       }
@@ -34,101 +53,187 @@ export default function BarbersPage({ barbers, onReload }) {
     }
   };
 
+  const handleEdit = (b) => {
+    setEditingId(b.id);
+    setForm({
+      name: b.name || "",
+      specialty: b.specialty || "",
+      experience: b.experience || "",
+      quote: b.quote || "",
+      imageUrl: b.imageUrl || "",
+      phone: b.phone || "",
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const handleDelete = async (id) => {
-    if (!window.confirm("Ustani ro'yxatdan o'chirmoqchimisiz?")) return;
+    if (!window.confirm("Ustani o'chirmoqchimisiz?")) return;
     const res = await fetch(`/api/barbers/${id}`, { method: "DELETE" });
     if (res.ok) await onReload();
   };
 
   return (
-    <div>
-      <div className="top-bar">
+    <div className="container-max">
+      <div className="page-header">
         <div>
           <h1 className="page-h1">
-            Atelier <em>Ustalari</em>
+            Ustalar <span className="serif-italic">CRUD</span>
           </h1>
-          <p className="page-sub">
-            Har bir ustaning bajargan bronlari soni va tushirgan daromadi
+          <p className="page-desc">
+            Jamoa a'zolari, ixtisoslik, iqtibos va bajargan bronlar statistikasi
           </p>
         </div>
       </div>
 
-      {/* Barber Cards Grid */}
-      <div className="barber-cards-grid" style={{ marginBottom: 24 }}>
-        {barbers.map((b) => (
-          <div key={b.id} className="glass-card interactive barber-atelier-card">
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
+      {/* Oxblood Form */}
+      <div className="sheet-card-oxblood" style={{ marginBottom: 22 }}>
+        <div className="panel-head">
+          <h2 className="panel-title">
+            {editingId ? "Ustani tahrirlash" : "Yangi usta qo'shish"}
+          </h2>
+          {editingId && (
+            <button
+              className="btn-outline-milk"
+              onClick={() => {
+                setEditingId(null);
+                setForm(emptyBarber);
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <X size={13} /> Bekor qilish
+            </button>
+          )}
+        </div>
+        <form className="panel-body" onSubmit={handleSubmit}>
+          <div className="form-grid-3">
+            <div className="field">
+              <label>Usta ismi</label>
+              <input
+                className="ed-input"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                placeholder="Sardor"
+                required
+              />
+            </div>
+            <div className="field">
+              <label>Ixtisoslik</label>
+              <input
+                className="ed-input"
+                value={form.specialty}
+                onChange={(e) => setForm({ ...form, specialty: e.target.value })}
+                placeholder="Top Barber · Skin Fade"
+              />
+            </div>
+            <div className="field">
+              <label>Tajriba</label>
+              <input
+                className="ed-input"
+                value={form.experience}
+                onChange={(e) =>
+                  setForm({ ...form, experience: e.target.value })
+                }
+                placeholder="7 yil tajriba"
+              />
+            </div>
+          </div>
+
+          <div className="form-grid-3">
+            <div className="field">
+              <label>Iqtibos</label>
+              <input
+                className="ed-input"
+                value={form.quote}
+                onChange={(e) => setForm({ ...form, quote: e.target.value })}
+                placeholder="Klassika hech qachon modadan qolmaydi."
+              />
+            </div>
+            <div className="field">
+              <label>Rasm URL</label>
+              <input
+                className="ed-input"
+                value={form.imageUrl}
+                onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
+                placeholder="https://images.unsplash.com/..."
+              />
+            </div>
+            <div className="field">
+              <label>Telefon</label>
+              <input
+                className="ed-input"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                placeholder="+998 90 111 22 33"
+              />
+            </div>
+          </div>
+
+          <button type="submit" className="btn-foam" disabled={saving}>
+            <Plus size={15} />
+            {saving
+              ? "Saqlanmoqda..."
+              : editingId
+              ? "Saqlash"
+              : "Usta qo'shish"}
+          </button>
+        </form>
+      </div>
+
+      {/* Ink Barber Cards */}
+      <div className="barber-cards">
+        {barbers.map((b) => (
+          <div key={b.id} className="barber-admin-card">
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <Portrait src={b.imageUrl} alt={b.name} />
+              <div>
                 <div
                   style={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: 12,
-                    border: "1px solid var(--gold)",
-                    background: "rgba(92, 22, 29, 0.35)",
-                    display: "grid",
-                    placeItems: "center",
-                    color: "var(--gold-light)",
+                    fontFamily: "var(--font-display)",
+                    fontSize: 20,
+                    fontWeight: 700,
                   }}
                 >
-                  <Scissors size={18} strokeWidth={1.6} />
+                  {b.name}
                 </div>
-                <div>
-                  <div
-                    className="serif-title"
-                    style={{ fontSize: 22, fontWeight: 600 }}
-                  >
-                    {b.name}
-                  </div>
-                  <div style={{ fontSize: 12, color: "var(--muted)" }}>
-                    {b.specialty}
-                  </div>
+                <div style={{ fontSize: 12, opacity: 0.72 }}>{b.specialty}</div>
+                <div className="mono" style={{ fontSize: 10.5, color: "var(--foam)" }}>
+                  {b.experience}
                 </div>
               </div>
             </div>
 
+            {b.quote && (
+              <div
+                className="serif-italic"
+                style={{ fontSize: 15, opacity: 0.85, lineHeight: 1.3 }}
+              >
+                “{b.quote}”
+              </div>
+            )}
+
             <div
               style={{
-                display: "grid",
-                gridTemplateColumns: "1fr 1fr",
-                gap: 10,
-                padding: "12px 0",
-                borderTop: "1px solid var(--border)",
-                borderBottom: "1px solid var(--border)",
+                display: "flex",
+                justifyContent: "space-between",
+                padding: "10px 0",
+                borderTop: "1px dashed var(--oxblood-stitch)",
+                borderBottom: "1px dashed var(--oxblood-stitch)",
               }}
             >
               <div>
-                <div style={{ fontSize: 11, color: "var(--muted)" }}>
-                  Bronlar soni
+                <div className="mono" style={{ fontSize: 10, opacity: 0.65 }}>
+                  BRONLAR
                 </div>
-                <div
-                  className="mono-num"
-                  style={{ fontSize: 16, fontWeight: 700, marginTop: 3 }}
-                >
-                  {b.totalBookings} ta{" "}
-                  <span style={{ fontSize: 11, color: "var(--emerald)" }}>
-                    ({b.completedCount} yakun)
-                  </span>
+                <div className="mono" style={{ fontSize: 14, fontWeight: 700 }}>
+                  {b.totalBookings} ta ({b.completedCount} yakun)
                 </div>
               </div>
-              <div>
-                <div style={{ fontSize: 11, color: "var(--muted)" }}>
-                  Keltirgan tushum
+              <div style={{ textAlign: "right" }}>
+                <div className="mono" style={{ fontSize: 10, opacity: 0.65 }}>
+                  TUSHUM
                 </div>
                 <div
-                  className="mono-num"
-                  style={{
-                    fontSize: 14.5,
-                    fontWeight: 700,
-                    color: "var(--gold)",
-                    marginTop: 4,
-                  }}
+                  className="mono"
+                  style={{ fontSize: 14, fontWeight: 700, color: "var(--foam)" }}
                 >
                   {formatSum(b.totalRevenue)}
                 </div>
@@ -138,31 +243,22 @@ export default function BarbersPage({ barbers, onReload }) {
             <div
               style={{
                 display: "flex",
-                alignItems: "center",
                 justifyContent: "space-between",
+                alignItems: "center",
               }}
             >
-              <span className="mono-num" style={{ fontSize: 11, color: "var(--muted)" }}>
+              <span className="mono" style={{ fontSize: 11, opacity: 0.65 }}>
                 {b.phone || "—"}
               </span>
               <div style={{ display: "flex", gap: 6 }}>
                 <button
-                  className="btn-subtle"
-                  onClick={() => {
-                    setEditingId(b.id);
-                    setName(b.name);
-                    setSpecialty(b.specialty || "");
-                    setPhone(b.phone || "");
-                    window.scrollTo({
-                      top: document.body.scrollHeight,
-                      behavior: "smooth",
-                    });
-                  }}
+                  className="btn-outline-milk"
+                  onClick={() => handleEdit(b)}
                 >
                   <Pencil size={12} />
                 </button>
                 <button
-                  className="btn-oxblood"
+                  className="btn-danger-oxblood"
                   onClick={() => handleDelete(b.id)}
                 >
                   <Trash2 size={12} />
@@ -171,69 +267,6 @@ export default function BarbersPage({ barbers, onReload }) {
             </div>
           </div>
         ))}
-      </div>
-
-      {/* Add / Edit Barber Form */}
-      <div className="glass-card">
-        <div className="card-header">
-          <h2 className="card-title">
-            {editingId ? "Usta ma'lumotlarini tahrirlash" : "Yangi usta qo'shish"}
-          </h2>
-          {editingId && (
-            <button
-              className="btn-subtle"
-              onClick={() => {
-                setEditingId(null);
-                setName("");
-                setSpecialty("Master Barber");
-                setPhone("");
-              }}
-            >
-              <X size={14} />
-              Bekor qilish
-            </button>
-          )}
-        </div>
-        <form className="card-body" onSubmit={handleSubmit}>
-          <div className="form-grid-3">
-            <div className="field">
-              <label>Usta ismi</label>
-              <input
-                className="luxury-input"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Masalan: Sardor"
-                required
-              />
-            </div>
-            <div className="field">
-              <label>Mutaxassisligi</label>
-              <input
-                className="luxury-input"
-                value={specialty}
-                onChange={(e) => setSpecialty(e.target.value)}
-                placeholder="Top Barber · Skin Fade"
-              />
-            </div>
-            <div className="field">
-              <label>Telefon raqami</label>
-              <input
-                className="luxury-input"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="+998 90 123 45 67"
-              />
-            </div>
-          </div>
-          <button type="submit" className="btn-gold-solid" disabled={saving}>
-            <Plus size={15} />
-            {saving
-              ? "Saqlanmoqda..."
-              : editingId
-              ? "Saqlash"
-              : "Usta qo'shish"}
-          </button>
-        </form>
       </div>
     </div>
   );
