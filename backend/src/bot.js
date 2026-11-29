@@ -1,10 +1,14 @@
 import { Bot, InlineKeyboard } from "grammy";
 
-const token = process.env.BOT_TOKEN;
+let botInstance = null;
 
-export const bot = token ? new Bot(token) : null;
+export function getBot() {
+  if (botInstance) return botInstance;
+  const token = process.env.BOT_TOKEN;
+  if (!token) return null;
 
-if (bot) {
+  const bot = new Bot(token);
+
   bot.command("start", async (ctx) => {
     const webAppUrl =
       process.env.WEBAPP_URL ||
@@ -30,9 +34,13 @@ if (bot) {
   bot.catch((err) => {
     console.error("Telegram bot error:", err.message);
   });
+
+  botInstance = bot;
+  return botInstance;
 }
 
-export async function startBot() {
+export async function startBot(attempt = 1) {
+  const bot = getBot();
   if (!bot) {
     console.warn("BOT_TOKEN topilmadi, Telegram bot ishga tushirilmadi.");
     return;
@@ -41,17 +49,27 @@ export async function startBot() {
   try {
     const me = await bot.api.getMe();
     console.log(`Telegram bot ulandi: @${me.username}`);
-    bot.start({
+    await bot.start({
       onStart: () => {
         console.log("Telegram bot polling boshlandi.");
       },
     });
   } catch (err) {
-    console.error("Telegram botni ishga tushirishda xatolik:", err.message);
+    const isConflict = err?.error_code === 409 || String(err?.message).includes("409");
+    console.error("Telegram bot polling xatoligi:", err.message);
+    if (isConflict && attempt <= 5) {
+      console.warn(
+        `Boshqa bot nusxasi ishlayotgani aniqlandi (409). 6 soniyadan keyin qayta urinish (${attempt}/5)...`
+      );
+      setTimeout(() => {
+        startBot(attempt + 1);
+      }, 6000);
+    }
   }
 }
 
 export async function sendBookingConfirmation(telegramId) {
+  const bot = getBot();
   if (!bot || !telegramId) return;
   const numericId = String(telegramId).trim();
   if (!/^\d+$/.test(numericId)) return;
