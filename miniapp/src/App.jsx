@@ -1,5 +1,18 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Minus, Plus, RotateCcw, ShoppingBag, Trash2, X } from "lucide-react";
+import {
+  ArrowRight,
+  Heart,
+  Home,
+  LayoutGrid,
+  Minus,
+  Plus,
+  RotateCcw,
+  Shield,
+  ShoppingBag,
+  Trash2,
+  User,
+  X,
+} from "lucide-react";
 
 const TIME_SLOTS = [
   "10:00",
@@ -126,6 +139,16 @@ export default function App() {
 
   const [selectedServices, setSelectedServices] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
+  const [favoritesOpen, setFavoritesOpen] = useState(false);
+  const [activeNav, setActiveNav] = useState("asosiy");
+  const [favorites, setFavorites] = useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("barber_favorites") || "[]");
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  });
   const [selectedBarber, setSelectedBarber] = useState("");
   const [includeTowel, setIncludeTowel] = useState(false);
 
@@ -240,6 +263,28 @@ export default function App() {
     hapticLight();
     setSelectedServices((prev) => prev.filter((item) => item.id !== id));
   };
+
+  const toggleFavorite = (service) => {
+    hapticLight();
+    setFavorites((prev) => {
+      const exists = prev.includes(service.id);
+      const next = exists
+        ? prev.filter((id) => id !== service.id)
+        : [...prev, service.id];
+      localStorage.setItem("barber_favorites", JSON.stringify(next));
+      showToast(
+        exists
+          ? `${service.name} sevimlilardan olindi`
+          : `${service.name} sevimlilarga saqlandi`
+      );
+      return next;
+    });
+  };
+
+  const favoriteServices = useMemo(
+    () => services.filter((s) => favorites.includes(s.id)),
+    [services, favorites]
+  );
 
   const totalCount = selectedServices.reduce((s, i) => s + i.qty, 0);
   const totalMinutes =
@@ -386,7 +431,7 @@ export default function App() {
       </header>
 
       {/* SHEET 1: HERO (MILK) */}
-      <section className="sheet sheet-milk hero-sheet">
+      <section id="asosiy" className="sheet sheet-milk hero-sheet">
         <div className="hero-top-row">
           <div>
             <span className="kicker">TOSHKENT · EST. 2016</span>
@@ -496,52 +541,71 @@ export default function App() {
                               ? ` · eski: ${formatSum(service.oldPrice)}`
                               : ""}
                           </span>
-                          {picked ? (
-                            <div className="qty-inline">
-                              <button
-                                type="button"
-                                className="qty-mini"
-                                onClick={() => changeQty(service.id, -1)}
-                                aria-label="Kamaytirish"
-                              >
-                                <Minus size={12} />
-                              </button>
-                              <span
-                                className="mono"
-                                style={{
-                                  fontSize: 11.5,
-                                  color: "var(--foam)",
-                                  fontWeight: 700,
-                                }}
-                              >
-                                ×{picked.qty}
-                              </span>
-                              <button
-                                type="button"
-                                className="qty-mini"
-                                onClick={() => changeQty(service.id, 1)}
-                                aria-label="Ko'paytirish"
-                              >
-                                <Plus size={12} />
-                              </button>
-                              <button
-                                type="button"
-                                className="qty-mini"
-                                onClick={() => removeFromCart(service.id)}
-                                aria-label="O'chirish"
-                              >
-                                <Trash2 size={11} />
-                              </button>
-                            </div>
-                          ) : (
+                          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                             <button
                               type="button"
-                              className="select-btn"
-                              onClick={() => addToCart(service)}
+                              className={`fav-icon-btn ${
+                                favorites.includes(service.id) ? "active" : ""
+                              }`}
+                              onClick={() => toggleFavorite(service)}
+                              aria-label="Sevimliga qo'shish"
                             >
-                              <Plus size={12} /> Savatchaga
+                              <Heart
+                                size={13}
+                                fill={
+                                  favorites.includes(service.id)
+                                    ? "currentColor"
+                                    : "none"
+                                }
+                              />
                             </button>
-                          )}
+                            {picked ? (
+                              <div className="qty-inline">
+                                <button
+                                  type="button"
+                                  className="qty-mini"
+                                  onClick={() => changeQty(service.id, -1)}
+                                  aria-label="Kamaytirish"
+                                >
+                                  <Minus size={12} />
+                                </button>
+                                <span
+                                  className="mono"
+                                  style={{
+                                    fontSize: 11.5,
+                                    color: "var(--foam)",
+                                    fontWeight: 700,
+                                  }}
+                                >
+                                  ×{picked.qty}
+                                </span>
+                                <button
+                                  type="button"
+                                  className="qty-mini"
+                                  onClick={() => changeQty(service.id, 1)}
+                                  aria-label="Ko'paytirish"
+                                >
+                                  <Plus size={12} />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="qty-mini"
+                                  onClick={() => removeFromCart(service.id)}
+                                  aria-label="O'chirish"
+                                >
+                                  <Trash2 size={11} />
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                className="select-btn"
+                                onClick={() => addToCart(service)}
+                              >
+                                <Plus size={12} /> Savatchaga
+                              </button>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -1026,20 +1090,14 @@ export default function App() {
         )}
       </section>
 
-      {/* FLOATING SAVATCHA O'TISH MENYUSI */}
-      {totalCount > 0 && !cartOpen && (
+      {/* SLIM FLOATING SAVATCHA STRIP */}
+      {totalCount > 0 && !cartOpen && !favoritesOpen && (
         <div className="cart-dock">
-          <div className="cart-dock-top">
-            <div className="cart-dock-meta">
-              <span className="cart-dock-sub">
-                <ShoppingBag
-                  size={11}
-                  style={{ verticalAlign: "-1px", marginRight: 5 }}
-                />
-                {totalCount} ta xizmat · {totalMinutes} daqiqa
-              </span>
-              <span className="cart-dock-total">{formatSum(totalAmount)}</span>
-            </div>
+          <div className="cart-dock-meta">
+            <span className="cart-dock-sub">
+              {totalCount} ta · {totalMinutes} daq
+            </span>
+            <span className="cart-dock-total">{formatSum(totalAmount)}</span>
           </div>
           <div className="cart-dock-actions">
             <button
@@ -1047,18 +1105,217 @@ export default function App() {
               className="cart-dock-secondary"
               onClick={() => {
                 hapticLight();
+                setActiveNav("savat");
                 setCartOpen(true);
               }}
             >
-              <ShoppingBag size={12} /> Savatchaga o'tish
+              Savatcha
             </button>
             <button
               type="button"
               className="cart-dock-cta"
               onClick={() => scrollTo("bron")}
             >
-              Bron qilish <ArrowRight size={13} />
+              Bron qilish <ArrowRight size={12} />
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* 6-BUTTON FLOATING PILL BOTTOM NAVIGATION DOCK */}
+      <nav className="bottom-pill-dock" aria-label="Pastki navigatsiya">
+        <button
+          type="button"
+          className={`dock-pill-btn ${activeNav === "asosiy" ? "active" : ""}`}
+          onClick={() => {
+            setActiveNav("asosiy");
+            setCartOpen(false);
+            setFavoritesOpen(false);
+            scrollTo("asosiy");
+          }}
+        >
+          <Home size={16} strokeWidth={1.8} />
+          <span>Asosiy</span>
+        </button>
+
+        <button
+          type="button"
+          className={`dock-pill-btn ${activeNav === "menyu" ? "active" : ""}`}
+          onClick={() => {
+            setActiveNav("menyu");
+            setCartOpen(false);
+            setFavoritesOpen(false);
+            scrollTo("xizmatlar");
+          }}
+        >
+          <LayoutGrid size={16} strokeWidth={1.8} />
+          <span>Menyu</span>
+        </button>
+
+        <button
+          type="button"
+          className={`dock-pill-btn ${
+            activeNav === "sevimli" || favoritesOpen ? "active" : ""
+          }`}
+          onClick={() => {
+            hapticLight();
+            setActiveNav("sevimli");
+            setCartOpen(false);
+            setFavoritesOpen(true);
+          }}
+        >
+          <Heart size={16} strokeWidth={1.8} />
+          {favoriteServices.length > 0 && (
+            <span className="dock-count-badge">{favoriteServices.length}</span>
+          )}
+          <span>Sevimli</span>
+        </button>
+
+        <button
+          type="button"
+          className={`dock-pill-btn ${
+            activeNav === "savat" || cartOpen ? "active" : ""
+          }`}
+          onClick={() => {
+            hapticLight();
+            setActiveNav("savat");
+            setFavoritesOpen(false);
+            setCartOpen(true);
+          }}
+        >
+          <ShoppingBag size={16} strokeWidth={1.8} />
+          {totalCount > 0 && (
+            <span className="dock-count-badge">{totalCount}</span>
+          )}
+          <span>Savat</span>
+        </button>
+
+        <button
+          type="button"
+          className={`dock-pill-btn ${activeNav === "profil" ? "active" : ""}`}
+          onClick={() => {
+            setActiveNav("profil");
+            setCartOpen(false);
+            setFavoritesOpen(false);
+            scrollTo("profil");
+          }}
+        >
+          <User size={16} strokeWidth={1.8} />
+          <span>Profil</span>
+        </button>
+
+        <button
+          type="button"
+          className="dock-pill-btn"
+          onClick={() => {
+            hapticLight();
+            window.location.assign("/admin");
+          }}
+        >
+          <Shield size={16} strokeWidth={1.8} />
+          <span>Admin</span>
+        </button>
+      </nav>
+
+      {/* SEVIMLILAR MODAL / DRAWER */}
+      {favoritesOpen && (
+        <div
+          className="drawer-backdrop"
+          onClick={() => {
+            hapticLight();
+            setFavoritesOpen(false);
+          }}
+        >
+          <div className="drawer-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="drawer-head">
+              <div>
+                <div className="mono" style={{ fontSize: 10, opacity: 0.7 }}>
+                  SAQLANGAN XIZMATLAR
+                </div>
+                <div
+                  style={{
+                    fontFamily: "var(--font-display)",
+                    fontSize: 22,
+                    fontWeight: 700,
+                  }}
+                >
+                  Sevimli ({favoriteServices.length})
+                </div>
+              </div>
+              <button
+                type="button"
+                className="drawer-close"
+                onClick={() => {
+                  hapticLight();
+                  setFavoritesOpen(false);
+                }}
+                aria-label="Yopish"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="drawer-body">
+              {favoriteServices.length === 0 ? (
+                <div style={{ textAlign: "center", padding: "32px 12px" }}>
+                  <Heart
+                    size={34}
+                    strokeWidth={1.5}
+                    style={{ opacity: 0.45, marginBottom: 10 }}
+                  />
+                  <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 6 }}>
+                    Sevimlilar ro'yxati bo'sh
+                  </div>
+                  <div style={{ fontSize: 13, opacity: 0.7, marginBottom: 18 }}>
+                    Yoqtirgan xizmatlaringizdagi yurak belgisini bosing.
+                  </div>
+                  <button
+                    type="button"
+                    className="submit-editorial-btn"
+                    onClick={() => {
+                      setFavoritesOpen(false);
+                      setActiveNav("menyu");
+                      scrollTo("xizmatlar");
+                    }}
+                  >
+                    Menyuga o'tish <ArrowRight size={16} />
+                  </button>
+                </div>
+              ) : (
+                favoriteServices.map((s) => (
+                  <div key={s.id} className="drawer-item">
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontWeight: 700, fontSize: 15 }}>
+                        {s.name}
+                      </div>
+                      <div
+                        className="mono"
+                        style={{ fontSize: 11, opacity: 0.7, marginTop: 2 }}
+                      >
+                        {s.duration} · {formatSum(s.newPrice)}
+                      </div>
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                      <button
+                        type="button"
+                        className="mini-qty-milk"
+                        onClick={() => toggleFavorite(s)}
+                        aria-label="Sevimlidan olish"
+                      >
+                        <Trash2 size={11} />
+                      </button>
+                      <button
+                        type="button"
+                        className="cart-dock-cta"
+                        onClick={() => addToCart(s)}
+                      >
+                        <Plus size={12} /> Savatga
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
         </div>
       )}
